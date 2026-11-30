@@ -60,6 +60,7 @@
               </select>
             </label>
           </div>
+          <small>The profile helps check which options suit your setup. For Windows games, look under Properties → Compatibility in Steam to check your Proton build.</small>
         </fieldset>
         <label class="override" id="override-row" hidden><input id="override" type="checkbox"> Allow options outside this profile’s documented support</label>
 
@@ -73,11 +74,11 @@
           <fieldset data-group>
             <legend>Performance</legend>
             <label class="option">
-              <span><strong>CachyOS performance mode</strong><small>Run the game through <code>game-performance</code>.</small><small id="performance-note" class="guide"></small></span>
+              <span><strong>CachyOS performance mode</strong><small>Ask CachyOS to use its performance power profile while the game runs. <code>game-performance</code></small><small id="performance-note" class="guide"></small></span>
               <input type="checkbox" id="performance" aria-describedby="performance-note">
             </label>
             <label class="option">
-              <span><strong>Feral GameMode</strong><small>Run the game through <code>gamemoderun</code> if GameMode is installed.</small><small id="gamemode-note" class="guide"></small></span>
+              <span><strong>Feral GameMode</strong><small>Apply temporary performance tweaks while you play. Install Feral GameMode first. <code>gamemoderun</code></small><small id="gamemode-note" class="guide"></small></span>
               <input type="checkbox" id="gamemode" aria-describedby="gamemode-note">
             </label>
           </fieldset>
@@ -93,28 +94,28 @@
                 <label class="field-label" for="fpsCap">FPS cap (optional)</label>
                 <input class="number-input" type="text" inputmode="numeric" id="fpsCap" placeholder="60" autocomplete="off" aria-describedby="fps-cap-help">
                 <small id="fps-cap-help">Limit how many frames the game draws per second. With frame generation, your screen can show more frames than this cap. Leave blank to use your usual settings.</small>
-                <small class="guide" id="mango-gamescope-note" hidden>Gamescope uses MangoApp for the overlay. Use the game’s own FPS limiter if you need a cap.</small>
+                <small class="guide" id="mango-gamescope-note" hidden>Gamescope uses MangoApp for the overlay. Use the game’s own FPS limiter if you need a cap. <a href="https://github.com/flightlessmango/MangoHud#gamescope">MangoApp setup</a></small>
               </div>
             </div>
           </fieldset>
 
           <fieldset data-group>
             <legend>FSR and frame generation</legend>
-            <p class="hint" id="fsr-help">Availability depends on the Proton build, driver, and game. <a id="proton-docs">Build documentation</a></p>
+            <p class="hint" id="fsr-help">FSR is AMD’s technology for upscaling and generating frames. Support depends on the game, graphics driver, and Proton build. <a id="proton-docs">Build documentation</a></p>
             <label class="option">
-              <span><strong>FSR 4 upgrade</strong><small><code>PROTON_FSR4_UPGRADE=1</code></small><small id="fsr-note" class="guide"></small></span>
+              <span><strong>FSR 4 upgrade</strong><small>Lets compatible games use FSR 4 upscaling in place of FSR 3.1 for a sharper image at lower rendering resolutions.</small><small><code>PROTON_FSR4_UPGRADE=1</code></small><small id="fsr-note" class="guide"></small></span>
               <input type="checkbox" id="fsr" aria-describedby="fsr-help fsr-note">
             </label>
             <label class="option" data-keywords="FSR 4">
-              <span><strong>Machine-learning frame generation</strong><small><code>PROTON_MLFG_UPGRADE=1</code> · Requires FSR 4.0.3 or newer.</small><small id="mlfg-note" class="guide"></small></span>
+              <span><strong>Machine-learning frame generation</strong><small>Lets supported games insert generated frames between rendered frames for smoother motion. Requires FSR 4.0.3 or newer.</small><small><code>PROTON_MLFG_UPGRADE=1</code></small><small id="mlfg-note" class="guide"></small></span>
               <input type="checkbox" id="mlfg" aria-describedby="fsr-help mlfg-note">
             </label>
             <label class="option">
-              <span><strong>FSR indicators</strong><small><code>PROTON_FSR4_INDICATOR=1</code> · Show the upscaling and frame-generation watermarks.</small><small id="indicator-note" class="guide"></small></span>
+              <span><strong>FSR indicators</strong><small>Show on-screen markers so you can tell when FSR upscaling or frame generation is active.</small><small><code>PROTON_FSR4_INDICATOR=1</code></small><small id="indicator-note" class="guide"></small></span>
               <input type="checkbox" id="indicator" aria-describedby="fsr-help indicator-note">
             </label>
             <label class="option" data-keywords="FSR 4 MLFG Radeon RX 7000">
-              <span><strong>RDNA 3 frame-generation workaround</strong><small>Helps the FSR upgrade use machine-learning frame generation on some Radeon RX 7000 setups. Enable the frame-generation option above first.</small><small><code>DXIL_SPIRV_CONFIG=wmma_rdna3_workaround</code></small><small id="rdna3Mlfg-note" class="guide"></small></span>
+              <span><strong>RDNA 3 frame-generation workaround</strong><small>Helps machine-learning frame generation work on some Radeon RX 7000 setups. Enable the frame-generation option above first.</small><small><code>DXIL_SPIRV_CONFIG=wmma_rdna3_workaround</code></small><small id="rdna3Mlfg-note" class="guide"></small></span>
               <input type="checkbox" id="rdna3Mlfg" aria-describedby="rdna3Mlfg-note">
             </label>
           </fieldset>
@@ -129,11 +130,11 @@
               <input type="checkbox" id="forceHdr" aria-describedby="forceHdr-note">
             </label>
             <label class="option" data-keywords="NVIDIA 595 legacy HDR WSI">
-              <span><strong>HDR on older NVIDIA drivers</strong><small>Try this with Proton-CachyOS if a game cannot see HDR and your NVIDIA driver is older than version 595.</small><small><code>DXVK_HDR=1</code></small><small id="legacyDxvkHdr-note" class="guide"></small></span>
+              <span><strong>HDR on older NVIDIA drivers</strong><small>Ask DXVK to report HDR support to the game. Try this with Proton-CachyOS and NVIDIA drivers older than version 595.</small><small><code>DXVK_HDR=1</code></small><small id="legacyDxvkHdr-note" class="guide"></small></span>
               <input type="checkbox" id="legacyDxvkHdr" aria-describedby="legacyDxvkHdr-note">
             </label>
             <label class="option" data-keywords="x11 wayland cursor mouse native linux counter-strike cs2 team fortress tf2">
-              <span><strong>SDL video backend</strong><small><code>SDL_VIDEODRIVER</code> · For native Linux games. Try X11 for cursor lock in Counter-Strike 2 or Wayland for cursor escape in Team Fortress 2.</small></span>
+              <span><strong>SDL video backend</strong><small>Choose how a native Linux game opens its window. Try X11 if the cursor gets stuck in Counter-Strike 2, or Wayland if it escapes the window in Team Fortress 2.</small><small><code>SDL_VIDEODRIVER</code></small></span>
               <select id="sdlVideo">
                 <option value="">Choose backend</option>
                 <option value="x11">X11</option>
@@ -150,6 +151,7 @@
                 <input type="checkbox" id="gamescope">
               </label>
               <div class="option-settings" id="gamescope-settings" hidden>
+                <p class="hint"><a href="https://github.com/ValveSoftware/gamescope#options">Gamescope setup and display options</a></p>
                 <div role="group" aria-labelledby="game-size-title" aria-describedby="game-size-help">
                   <strong id="game-size-title">Game resolution</strong>
                   <small id="game-size-help">The resolution the game sees. Leave both fields blank to use the Gamescope default.</small>
@@ -185,7 +187,7 @@
           <fieldset data-group>
             <legend>Audio</legend>
             <label class="option">
-              <span><strong>PulseAudio backend for Dota 2</strong><small><code>-sdlaudiodriver pulse</code> · Try this for audio dropouts in the native Linux build.</small></span>
+              <span><strong>PulseAudio backend for Dota 2</strong><small>Use PulseAudio for sound in the native Linux version of Dota 2. Try this if the audio cuts out.</small><small><code>-sdlaudiodriver pulse</code></small></span>
               <input type="checkbox" id="dotaPulse">
             </label>
           </fieldset>
@@ -205,11 +207,11 @@
           <fieldset data-group>
             <legend>DirectX 12 troubleshooting</legend>
             <label class="option">
-              <span><strong>Disable DirectX Raytracing</strong><small><code>VKD3D_CONFIG=nodxr</code> · Hides DXR from games using vkd3d-proton. Try it for crashes or shader compilation hangs in Cyberpunk 2077 or Phantom Blade Zero.</small></span>
+              <span><strong>Disable DirectX Raytracing</strong><small>Turns off DirectX ray tracing under Proton. Try it if Cyberpunk 2077 crashes or Phantom Blade Zero gets stuck preparing shaders.</small><small><code>VKD3D_CONFIG=nodxr</code></small></span>
               <input type="checkbox" id="noDxr">
             </label>
             <label class="option">
-              <span><strong>Disable Vulkan opacity micromaps</strong><small><code>VKD3D_DISABLE_EXTENSIONS</code> · Blocks both opacity micromap extension variants in vkd3d-proton. Try this for Cyberpunk 2077 ray-tracing crashes before disabling all DXR.</small></span>
+              <span><strong>Disable Vulkan opacity micromaps</strong><small>Turns off a ray-tracing feature used for objects like leaves and fences. Try it for Cyberpunk 2077 ray-tracing crashes before turning off ray tracing entirely.</small><small><code>VKD3D_DISABLE_EXTENSIONS</code></small></span>
               <input type="checkbox" id="noMicromaps">
             </label>
           </fieldset>
@@ -225,7 +227,7 @@
           </select>
           <label class="field-label" for="manual">Flags</label>
           <input type="text" id="manual" spellcheck="false" autocomplete="off" aria-describedby="manual-help">
-          <small id="manual-help">Enter your flags as Steam should receive them. The generator adds <code>%command%</code>.</small>
+          <small id="manual-help">Put settings like <code>MANGOHUD=1</code> before the launcher and game arguments like <code>-windowed</code> after <code>%command%</code>. Steam replaces that placeholder with the game’s launch command.</small>
         </fieldset>
       </form>
 
