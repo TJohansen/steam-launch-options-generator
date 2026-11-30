@@ -61,7 +61,9 @@ export function getFsrCompatibility({ vendor, generation, proton }, option) {
   }
   return {
     available: true,
-    note: `Documented by ${build.name}. Check that your installed build and game support it.`,
+    note: proton === 'cachyos' && option === 'fsr'
+      ? 'Proton-CachyOS 11.0 builds from July 2026 onward install the FSR 4 library automatically. Leave this flag off on those builds.'
+      : `Documented by ${build.name}. Check that your installed build and game support it.`,
   };
 }
 
