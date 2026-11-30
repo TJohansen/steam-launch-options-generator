@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11141a">
+  <title>Steam Launch Options Generator</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./decoder-ui.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Steam launch options</h1>
+      <p class="intro">Build a launch string for Steam or understand one you found.</p>
+    </header>
+
+    <nav class="launch-tools" aria-label="Launch tools">
+      <button id="show-generator" type="button" aria-controls="generator" aria-pressed="true">Generator</button>
+      <button id="show-decoder" type="button" aria-controls="decoder" aria-pressed="false">Decoder</button>
+    </nav>
+
+    <div class="workspace" id="generator">
+      <form aria-label="Launch options" id="options">
+        <fieldset class="profile">
+          <legend>System profile</legend>
+          <div class="profile-grid">
+            <label>Distro
+              <select id="distro">
+                <option value="">Select Linux distribution</option>
+                <option value="cachyos">CachyOS</option>
+                <option value="arch">Arch Linux</option>
+                <option value="bazzite">Bazzite</option>
+                <option value="fedora">Fedora</option>
+                <option value="opensuse">openSUSE</option>
+                <option value="ubuntu">Ubuntu / Debian</option>
+                <option value="other">Other / unsure</option>
+              </select>
+            </label>
+            <label>GPU vendor
+              <select id="vendor">
+                <option value="">Select GPU vendor</option>
+                <option value="amd">AMD</option>
+                <option value="nvidia">NVIDIA</option>
+                <option value="intel">Intel</option>
+                <option value="other">Other / unsure</option>
+              </select>
+            </label>
+            <label>GPU generation
+              <select id="generation"></select>
+            </label>
+            <label>Proton build
+              <select id="proton">
+                <option value="">Select Proton build</option>
+                <option value="cachyos">Proton-CachyOS</option>
+                <option value="ge">GE-Proton</option>
+                <option value="valve">Valve Proton / Experimental</option>
+                <option value="other">Other / unsure</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+        <label class="override" id="override-row" hidden><input id="override" type="checkbox"> Allow options outside this profile’s documented support</label>
+
+        <div class="search">
+          <label class="field-label" for="search">Search options</label>
+          <input id="search" type="search" placeholder="e.g. HDR, FPS cap, or Proton log" autocomplete="off" aria-controls="catalog">
+          <p id="search-result" class="hint" role="status" hidden>No options match your search.</p>
+        </div>
+
+        <div id="catalog">
+          <fieldset data-group>
+            <legend>Performance</legend>
+            <label class="option">
+              <span><strong>CachyOS performance mode</strong><small>Run the game through <code>game-performance</code>.</small><small id="performance-note" class="guide"></small></span>
+              <input type="checkbox" id="performance" aria-describedby="performance-note">
+            </label>
+            <label class="option">
+              <span><strong>Feral GameMode</strong><small>Run the game through <code>gamemoderun</code> if GameMode is installed.</small><small id="gamemode-note" class="guide"></small></span>
+              <input type="checkbox" id="gamemode" aria-describedby="gamemode-note">
+            </label>
+          </fieldset>
+
+          <fieldset data-group>
+            <legend>On-screen performance display</legend>
+            <div class="option option-details" data-keywords="MANGOHUD_CONFIG fps_limit fps_limit_method --mangoapp">
+              <label class="option-toggle">
+                <span><strong>MangoHud overlay</strong><small>See your frame rate and other performance stats while you play. Install MangoHud on your Linux system first.</small><small><code>mangohud</code> · With Gamescope, install MangoApp for <code>--mangoapp</code>.</small></span>
+                <input type="checkbox" id="mangohud">
+              </label>
+              <div class="option-settings" id="mango-settings" hidden>
+                <label class="field-label" for="fpsCap">FPS cap (optional)</label>
+                <input class="number-input" type="text" inputmode="numeric" id="fpsCap" placeholder="60" autocomplete="off" aria-describedby="fps-cap-help">
+                <small id="fps-cap-help">Limit how many frames the game draws per second. With frame generation, your screen can show more frames than this cap. Leave blank to use your usual settings.</small>
+                <small class="guide" id="mango-gamescope-note" hidden>Gamescope uses MangoApp for the overlay. Use the game’s own FPS limiter if you need a cap.</small>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset data-group>
+            <legend>FSR and frame generation</legend>
+            <p class="hint" id="fsr-help">Availability depends on the Proton build, driver, and game. <a id="proton-docs">Build documentation</a></p>
+            <label class="option">
+              <span><strong>FSR 4 upgrade</strong><small><code>PROTON_FSR4_UPGRADE=1</code></small><small id="fsr-note" class="guide"></small></span>
+              <input type="checkbox" id="fsr" aria-describedby="fsr-help fsr-note">
+            </label>
+            <label class="option" data-keywords="FSR 4">
+              <span><strong>Machine-learning frame generation</strong><small><code>PROTON_MLFG_UPGRADE=1</code> · Requires FSR 4.0.3 or newer.</small><small id="mlfg-note" class="guide"></small></span>
+              <input type="checkbox" id="mlfg" aria-describedby="fsr-help mlfg-note">
+            </label>
+            <label class="option">
+              <span><strong>FSR indicators</strong><small><code>PROTON_FSR4_INDICATOR=1</code> · Show the upscaling and frame-generation watermarks.</small><small id="indicator-note" class="guide"></small></span>
+              <input type="checkbox" id="indicator" aria-describedby="fsr-help indicator-note">
+            </label>
+            <label class="option" data-keywords="FSR 4 MLFG Radeon RX 7000">
+              <span><strong>RDNA 3 frame-generation workaround</strong><small>Helps the FSR upgrade use machine-learning frame generation on some Radeon RX 7000 setups. Enable the frame-generation option above first.</small><small><code>DXIL_SPIRV_CONFIG=wmma_rdna3_workaround</code></small><small id="rdna3Mlfg-note" class="guide"></small></span>
+              <input type="checkbox" id="rdna3Mlfg" aria-describedby="rdna3Mlfg-note">
+            </label>
+          </fieldset>
+          <fieldset data-group>
+            <legend>Display, HDR, and input</legend>
+            <label class="option" data-keywords="winewayland xwayland">
+              <span><strong>Native Wayland for Proton games</strong><small>Lets Windows games running through Proton talk directly to your Wayland desktop. Try it for desktop HDR on a supported screen with HDR enabled.</small><small><code>PROTON_ENABLE_WAYLAND=1</code></small><small id="protonWayland-note" class="guide"></small></span>
+              <input type="checkbox" id="protonWayland" aria-describedby="protonWayland-note">
+            </label>
+            <label class="option" data-keywords="GE-Proton workaround">
+              <span><strong>Force HDR detection in GE-Proton</strong><small>Try this if the game’s HDR option is still greyed out on your HDR screen. It tells the game HDR is available even if your desktop reports otherwise.</small><small><code>PROTON_FORCE_HDR=1</code></small><small id="forceHdr-note" class="guide"></small></span>
+              <input type="checkbox" id="forceHdr" aria-describedby="forceHdr-note">
+            </label>
+            <label class="option" data-keywords="NVIDIA 595 legacy HDR WSI">
+              <span><strong>HDR on older NVIDIA drivers</strong><small>Try this with Proton-CachyOS if a game cannot see HDR and your NVIDIA driver is older than version 595.</small><small><code>DXVK_HDR=1</code></small><small id="legacyDxvkHdr-note" class="guide"></small></span>
+              <input type="checkbox" id="legacyDxvkHdr" aria-describedby="legacyDxvkHdr-note">
+            </label>
+            <label class="option" data-keywords="x11 wayland cursor mouse native linux counter-strike cs2 team fortress tf2">
+              <span><strong>SDL video backend</strong><small><code>SDL_VIDEODRIVER</code> · For native Linux games. Try X11 for cursor lock in Counter-Strike 2 or Wayland for cursor escape in Team Fortress 2.</small></span>
+              <select id="sdlVideo">
+                <option value="">Choose backend</option>
+                <option value="x11">X11</option>
+                <option value="wayland">Wayland</option>
+              </select>
+            </label>
+          </fieldset>
+
+          <fieldset data-group>
+            <legend>Gamescope</legend>
+            <div class="option option-details" data-keywords="gamescope fullscreen game resolution output resolution -w -h -f cursor mouse --force-grab-cursor HDR --hdr-enabled">
+              <label class="option-toggle">
+                <span><strong>Run the game in Gamescope</strong><small>Give the game its own window and display settings. Gamescope must be installed on your Linux system.</small></span>
+                <input type="checkbox" id="gamescope">
+              </label>
+              <div class="option-settings" id="gamescope-settings" hidden>
+                <div role="group" aria-labelledby="game-size-title" aria-describedby="game-size-help">
+                  <strong id="game-size-title">Game resolution</strong>
+                  <small id="game-size-help">The resolution the game sees. Leave both fields blank to use the Gamescope default.</small>
+                  <div class="dimensions">
+                    <label class="field-label">Game width<input type="text" inputmode="numeric" id="gameWidth" placeholder="2560" autocomplete="off"></label>
+                    <label class="field-label">Game height<input type="text" inputmode="numeric" id="gameHeight" placeholder="1440" autocomplete="off"></label>
+                  </div>
+                </div>
+                <div role="group" aria-labelledby="output-size-title" aria-describedby="output-size-help">
+                  <strong id="output-size-title">Output resolution</strong>
+                  <small id="output-size-help">The size Gamescope scales the game to. Leave both fields blank to use the Gamescope default.</small>
+                  <div class="dimensions">
+                    <label class="field-label">Output width<input type="text" inputmode="numeric" id="outputWidth" placeholder="3840" autocomplete="off"></label>
+                    <label class="field-label">Output height<input type="text" inputmode="numeric" id="outputHeight" placeholder="2160" autocomplete="off"></label>
+                  </div>
+                </div>
+                <label class="option-toggle">
+                  <span><strong>Fullscreen</strong><small>Open the Gamescope window in fullscreen.</small></span>
+                  <input type="checkbox" id="gamescopeFullscreen">
+                </label>
+                <label class="option-toggle">
+                  <span><strong>Force mouse capture</strong><small>Use relative mouse movement. Try this if the cursor escapes the window while you turn or aim.</small></span>
+                  <input type="checkbox" id="gamescopeGrabCursor">
+                </label>
+                <label class="option-toggle">
+                  <span><strong>HDR output</strong><small>Ask Gamescope to output HDR. Requires an HDR-capable display and a Gamescope setup that supports HDR.</small></span>
+                  <input type="checkbox" id="gamescopeHdr">
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset data-group>
+            <legend>Audio</legend>
+            <label class="option">
+              <span><strong>PulseAudio backend for Dota 2</strong><small><code>-sdlaudiodriver pulse</code> · Try this for audio dropouts in the native Linux build.</small></span>
+              <input type="checkbox" id="dotaPulse">
+            </label>
+          </fieldset>
+
+          <fieldset data-group>
+            <legend>Launch troubleshooting</legend>
+            <label class="option">
+              <span><strong>Save a Proton debug log</strong><small>Record what happens when a Windows game starts. If it fails to open or crashes, look for <code>steam-&lt;appid&gt;.log</code> in your home folder, where <code>&lt;appid&gt;</code> is the game’s Steam ID.</small><small><code>PROTON_LOG=1</code></small></span>
+              <input type="checkbox" id="protonLog">
+            </label>
+            <label class="option" data-keywords="Enshrouded Lossless Scaling lsfg-vk">
+              <span><strong>Disable Lossless Scaling frame generation</strong><small>Turn off the third-party lsfg-vk layer for this game. Try this if a game stops launching or crashes with that layer installed.</small><small><code>DISABLE_LSFGVK=1</code></small></span>
+              <input type="checkbox" id="disableLsfg">
+            </label>
+          </fieldset>
+
+          <fieldset data-group>
+            <legend>DirectX 12 troubleshooting</legend>
+            <label class="option">
+              <span><strong>Disable DirectX Raytracing</strong><small><code>VKD3D_CONFIG=nodxr</code> · Hides DXR from games using vkd3d-proton. Try it for crashes or shader compilation hangs in Cyberpunk 2077 or Phantom Blade Zero.</small></span>
+              <input type="checkbox" id="noDxr">
+            </label>
+            <label class="option">
+              <span><strong>Disable Vulkan opacity micromaps</strong><small><code>VKD3D_DISABLE_EXTENSIONS</code> · Blocks both opacity micromap extension variants in vkd3d-proton. Try this for Cyberpunk 2077 ray-tracing crashes before disabling all DXR.</small></span>
+              <input type="checkbox" id="noMicromaps">
+            </label>
+          </fieldset>
+        </div>
+
+        <fieldset>
+          <legend>Manual flags</legend>
+          <label class="field-label" for="placement">Placement</label>
+          <select id="placement">
+            <option value="">Select placement</option>
+            <option value="before">Before the launcher · environment variables</option>
+            <option value="after">After %command% · game arguments</option>
+          </select>
+          <label class="field-label" for="manual">Flags</label>
+          <input type="text" id="manual" spellcheck="false" autocomplete="off" aria-describedby="manual-help">
+          <small id="manual-help">Enter your flags as Steam should receive them. The generator adds <code>%command%</code>.</small>
+        </fieldset>
+      </form>
+
+      <section class="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">Launch string</h2>
+        <label class="sr-only" for="command">Generated Steam launch string</label>
+        <textarea id="command" readonly rows="4" spellcheck="false"></textarea>
+        <p id="warning" class="warning" role="status" hidden></p>
+        <div class="actions">
+          <button id="copy" type="button">Copy launch string</button>
+          <button id="reset" type="button">Reset</button>
+        </div>
+        <p id="copy-status" class="hint" role="status"></p>
+        <p class="steam-path">In Steam, open the game’s <strong>Properties → General → Launch Options</strong> and paste the string.</p>
+      </section>
+    </div>
+
+    <section class="decoder workspace" id="decoder" aria-labelledby="decoder-title" hidden>
+      <div class="decoder-panel">
+        <h2 id="decoder-title">Launch parameter decoder</h2>
+        <p class="hint" id="decoder-help">Paste a launch string from ProtonDB or elsewhere. The breakdown updates as you type.</p>
+        <label class="field-label" for="decoder-input">Launch string to decode</label>
+        <textarea id="decoder-input" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="decoder-help" placeholder="PROTON_LOG=1 gamemoderun %command%"></textarea>
+        <div class="actions">
+          <button id="decoder-example" type="button">Try an example</button>
+          <button id="decoder-clear" type="button" disabled>Clear</button>
+        </div>
+      </div>
+      <section class="decoder-panel" aria-labelledby="decoder-results-title">
+        <h2 id="decoder-results-title">Breakdown</h2>
+        <p class="hint" id="decoder-empty">Each part of the launch string will appear here, in order.</p>
+        <p class="warning" id="decoder-warning" role="status" hidden></p>
+        <p class="sr-only" id="decoder-status" role="status"></p>
+        <ol id="decoder-results" role="list" hidden></ol>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

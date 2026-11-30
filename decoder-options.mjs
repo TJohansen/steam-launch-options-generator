@@ -1,0 +1,108 @@
+const protonSwitches = {
+  PROTON_ENABLE_WAYLAND: 'Uses Wine’s Wayland driver so a Windows game can talk directly to your Wayland desktop. Requires a Proton build with that driver.',
+  PROTON_FORCE_HDR: 'With supported GE-Proton builds, tells a game that an HDR display is available through Wine Wayland.',
+  PROTON_FSR4_UPGRADE: 'Requests an upgrade to FSR 4 upscaling in a compatible game. Some Proton builds also accept a specific FSR version.',
+  PROTON_FSR4_RDNA3_UPGRADE: 'Requests the RDNA 3 version of FSR 4 upscaling on older Proton builds that support this switch.',
+  PROTON_MLFG_UPGRADE: 'Requests the machine-learning frame generation upgrade in supported games and Proton builds.',
+  PROTON_FSR4_INDICATOR: 'Shows an on-screen indicator when supported FSR upscaling or frame generation is active.',
+  PROTON_LOG: 'Enables Proton logging. The default log is named steam-<appid>.log and goes in your home folder.',
+  PROTON_USE_WINED3D: 'Changes the Direct3D 9, 10, and 11 renderer to OpenGL-based WineD3D.',
+  PROTON_NO_NTSYNC: 'Turns off NTSync, a Linux feature Proton can use to coordinate the game’s threads.',
+  PROTON_NO_FSYNC: 'Turns off FSync, one of Proton’s methods for coordinating game threads.',
+  PROTON_NO_ESYNC: 'Turns off ESync on older Proton versions that still use it.',
+};
+
+const environmentOptions = {
+  DISABLE_LSFGVK: 'Turns off the lsfg-vk Lossless Scaling frame generation layer for this launch.',
+  DXVK_HDR: 'Asks DXVK to report HDR support when the game and graphics setup can use it.',
+  DXVK_NO_HDR: 'Turns off DXVK HDR detection on Proton builds that support this setting.',
+  DXVK_HUD: 'Chooses which DXVK stats to show in an on-screen overlay, such as FPS or shader compilation.',
+  ENABLE_HDR_WSI: 'Enables an installed Vulkan HDR layer used by some graphics setups.',
+  LD_PRELOAD: 'Asks Linux to load the listed libraries before the program starts.',
+  LOW_LATENCY_LAYER: 'Enables the installed Korthos Vulkan layer so supported games can use its low-latency features.',
+  MANGOHUD: 'Asks the installed MangoHud Vulkan layer to display performance statistics.',
+  PROTON_LOG_DIR: 'Changes where Proton saves its debug log.',
+  WINEDLLOVERRIDES: 'Changes which Windows libraries Wine loads. The letters n and b mean native Windows and Wine built-in, in the order listed.',
+};
+
+export const launchers = new Map([
+  ['gamescope', 'Runs the game inside Gamescope, which can control its resolution, window, scaling, and HDR output.'],
+  ['game-performance', 'Runs the game through the CachyOS performance wrapper. The wrapper must be installed.'],
+  ['gamemoderun', 'Starts the game through Feral GameMode, which can apply temporary performance settings while you play.'],
+  ['mangohud', 'Starts the game with the MangoHud performance overlay. MangoHud must be installed.'],
+  ['env', 'Starts a program with the environment settings that follow.'],
+  ['bash', 'Starts Bash, a shell that can run a command or a script.'],
+  ['sh', 'Starts a shell that can run a command or a script.'],
+]);
+
+// The third entry indicates whether the flag takes a value.
+function flags(entries) {
+  return new Map(entries.flatMap(([names, description, takesValue = false]) =>
+    names.split(' ').map(name => [name, { description, takesValue }])));
+}
+
+export const gamescopeFlags = flags([
+  ['-w --nested-width', 'Sets the width in pixels that the game sees.', true],
+  ['-h --nested-height', 'Sets the height in pixels that the game sees.', true],
+  ['-W --output-width', 'Sets the width in pixels of the Gamescope output.', true],
+  ['-H --output-height', 'Sets the height in pixels of the Gamescope output.', true],
+  ['-r --nested-refresh', 'Sets the refresh rate Gamescope presents to the game.', true],
+  ['-o --nested-unfocused-refresh', 'Sets the refresh rate when the Gamescope window is out of focus.', true],
+  ['-F --filter', 'Chooses the filter used to resize the game image, such as FSR or nearest neighbor.', true],
+  ['-S --scaler', 'Chooses how the image fits the output, such as integer scaling or stretching.', true],
+  ['--framerate-limit', 'Sets a Gamescope frame cap based on the display refresh rate. Gamescope may round the requested cap down.', true],
+  ['-f --fullscreen', 'Opens the Gamescope window in fullscreen.'],
+  ['-b --borderless', 'Opens the Gamescope window without a border.'],
+  ['--force-grab-cursor', 'Forces relative mouse input. This can help if the cursor escapes the game window while aiming.'],
+  ['--hdr-enabled', 'Enables Gamescope HDR output on a compatible display and graphics setup.'],
+  ['--mangoapp', 'Enables the MangoApp overlay inside Gamescope. MangoApp must be installed.'],
+  ['--adaptive-sync', 'Enables variable refresh rate when the display and graphics setup support it.'],
+  ['--expose-wayland', 'Allows native Wayland games and other clients to connect to Gamescope.'],
+]);
+
+export const gameFlags = flags([
+  ['-windowed -window', 'Requests windowed mode if the game supports this flag.'],
+  ['-fullscreen', 'Requests fullscreen mode if the game supports this flag.'],
+  ['-noborder', 'Requests a borderless window if the game supports this flag.'],
+  ['-dx11 -d3d11', 'Requests the DirectX 11 renderer if the game supports this flag.'],
+  ['-dx12 -d3d12', 'Requests the DirectX 12 renderer if the game supports this flag.'],
+  ['-vulkan', 'Requests the Vulkan renderer if the game supports this flag.'],
+  ['-sdlaudiodriver', 'Selects an SDL audio driver in games that support this flag, such as Dota 2. The value pulse selects PulseAudio.', true],
+  ['+fps_max', 'Sets the game’s FPS limit in games that support the fps_max console command.', true],
+  ['+exec', 'Loads the named game configuration file in games that support the exec console command.', true],
+]);
+
+export function describeEnvironment(name, value) {
+  const protonName = name === 'PROTON_USE_WAYLAND' ? 'PROTON_ENABLE_WAYLAND' : name;
+  if (Object.hasOwn(protonSwitches, protonName)) {
+    return value === '0' ? 'Turns off this Proton option for the launch.' : protonSwitches[protonName];
+  }
+
+  const values = value.split(',');
+  switch (name) {
+    case 'MANGOHUD_CONFIG': {
+      const cap = values.find(option => /^fps_limit=\d+$/.test(option.trim()))?.split('=')[1];
+      if (cap === '0') return 'Sets MangoHud options for this launch. An FPS cap of 0 leaves the frame rate unlimited.';
+      const base = cap ? `Asks MangoHud to cap the game at ${cap} FPS.` : 'Sets MangoHud options for this launch.';
+      return values.includes('fps_limit_method=early') ? base + ' Early timing aims for smoother frame pacing.' : base;
+    }
+    case 'SDL_VIDEODRIVER':
+      if (value === 'wayland') return 'Asks an SDL game to use Wayland for its window. The desktop and the game’s SDL build must support it.';
+      if (value === 'x11') return 'Asks an SDL game to use X11 for its window. On a Wayland desktop this usually runs through XWayland.';
+      return 'Chooses how an SDL game opens its window. The available drivers depend on your system and the game.';
+    case 'VKD3D_CONFIG':
+      return values.includes('nodxr')
+        ? 'Disables DirectX ray tracing for games using vkd3d-proton. This can help troubleshoot a crash.'
+        : 'Changes settings for vkd3d-proton, which runs DirectX 12 games through Vulkan.';
+    case 'VKD3D_DISABLE_EXTENSIONS':
+      return 'Hides the listed Vulkan features from vkd3d-proton. Opacity micromap extensions are optional ray-tracing features.';
+    case 'DXIL_SPIRV_CONFIG':
+      return values.includes('wmma_rdna3_workaround')
+        ? 'Applies the RDNA 3 shader workaround used for FSR machine-learning frame generation on some Proton builds.'
+        : 'Changes how DirectX 12 shaders are translated for Vulkan.';
+    default:
+      return Object.hasOwn(environmentOptions, name)
+        ? environmentOptions[name]
+        : 'Sets an environment variable for the launch. The decoder does not recognize this variable. Its effect depends on which program reads it.';
+  }
+}
