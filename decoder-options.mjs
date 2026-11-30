@@ -1,4 +1,5 @@
 const protonSwitches = {
+  PROTON_USE_SDL: 'Uses SDL for controller input instead of the usual input path on supported Proton builds.',
   PROTON_ENABLE_WAYLAND: 'Uses Wine’s Wayland driver so a Windows game can talk directly to your Wayland desktop. Requires a Proton build with that driver.',
   PROTON_FORCE_HDR: 'With supported GE-Proton builds, tells a game that an HDR display is available through Wine Wayland.',
   PROTON_FSR4_UPGRADE: 'Requests an upgrade to FSR 4 upscaling in a compatible game. Some Proton builds also accept a specific FSR version.',
@@ -86,14 +87,21 @@ export function describeEnvironment(name, value) {
       const base = cap ? `Asks MangoHud to cap the game at ${cap} FPS.` : 'Sets MangoHud options for this launch.';
       return values.includes('fps_limit_method=early') ? base + ' Early timing aims for smoother frame pacing.' : base;
     }
+    case 'DXVK_HUD':
+      if (value === 'compiler') return 'Shows when DXVK is compiling shaders in a DirectX 9–11 game.';
+      return environmentOptions.DXVK_HUD;
     case 'SDL_VIDEODRIVER':
       if (value === 'wayland') return 'Asks an SDL game to use Wayland for its window. The desktop and the game’s SDL build must support it.';
       if (value === 'x11') return 'Asks an SDL game to use X11 for its window. On a Wayland desktop this usually runs through XWayland.';
       return 'Chooses how an SDL game opens its window. The available drivers depend on your system and the game.';
-    case 'VKD3D_CONFIG':
-      return values.includes('nodxr')
-        ? 'Disables DirectX ray tracing for games using vkd3d-proton. This can help troubleshoot a crash.'
-        : 'Changes settings for vkd3d-proton, which runs DirectX 12 games through Vulkan.';
+    case 'VKD3D_CONFIG': {
+      const settings = value.split(/[,;]/).map(setting => setting.trim());
+      const descriptions = [
+        settings.includes('nodxr') && 'Disables DirectX ray tracing for games using vkd3d-proton.',
+        settings.includes('no_upload_hvv') && 'Keeps DirectX 12 upload buffers out of CPU-accessible video memory, which may lower performance.',
+      ].filter(Boolean);
+      return descriptions.join(' ') || 'Changes settings for vkd3d-proton, which runs DirectX 12 games through Vulkan.';
+    }
     case 'VKD3D_DISABLE_EXTENSIONS':
       return 'Hides the listed Vulkan features from vkd3d-proton. Opacity micromap extensions are optional ray-tracing features.';
     case 'DXIL_SPIRV_CONFIG':

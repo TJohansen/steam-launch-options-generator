@@ -10,10 +10,11 @@ const { performance, gamemode, fsr, mlfg, indicator, manual, placement,
   distro, vendor, generation, proton, search, override, sdlVideo, dotaPulse,
   noDxr, noMicromaps, rdna3Mlfg, protonWayland, forceHdr, legacyDxvkHdr,
   mangohud, fpsCap, gamescope, gameWidth, gameHeight, outputWidth, outputHeight,
-  gamescopeFullscreen, gamescopeGrabCursor, gamescopeHdr, protonLog, disableLsfg } = form.elements;
+  gamescopeFullscreen, gamescopeGrabCursor, gamescopeHdr, protonLog, disableLsfg,
+  dxvkCompiler, protonSdl, noNtsync, noFsync, noUploadHvv } = form.elements;
 const profileOptions = [
   { options: [fsr, mlfg, indicator, rdna3Mlfg], getCompatibility: getFsrCompatibility },
-  { options: [protonWayland, forceHdr, legacyDxvkHdr], getCompatibility: getDisplayCompatibility },
+  { options: [protonWayland, forceHdr, legacyDxvkHdr, protonSdl], getCompatibility: getDisplayCompatibility },
 ];
 const requiresOption = { rdna3Mlfg: mlfg, forceHdr: protonWayland };
 const groups = [...document.querySelectorAll('[data-group]')].map(group => ({
@@ -113,6 +114,10 @@ function render() {
       hdr: gamescopeHdr.checked,
     } : null,
     protonLog: protonLog.checked,
+    dxvkCompiler: dxvkCompiler.checked,
+    noNtsync: noNtsync.checked,
+    noFsync: noFsync.checked,
+    noUploadHvv: noUploadHvv.checked,
     disableLsfg: disableLsfg.checked,
     sdlVideo: sdlVideo.value,
     dotaPulse: dotaPulse.checked,

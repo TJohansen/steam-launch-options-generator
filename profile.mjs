@@ -78,6 +78,11 @@ export function getDisplayCompatibility({ vendor, proton }, option) {
           : 'Choose Proton-CachyOS or GE-Proton for documented support.',
       };
     }
+    case 'protonSdl':
+      return {
+        available: proton === 'cachyos' || proton === 'ge',
+        note: 'Documented for supported Proton-CachyOS and GE-Proton builds. This can change which controller features are available.',
+      };
     case 'forceHdr':
       return {
         available: proton === 'ge',

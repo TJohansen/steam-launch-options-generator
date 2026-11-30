@@ -97,6 +97,10 @@
                 <small class="guide" id="mango-gamescope-note" hidden>Gamescope uses MangoApp for the overlay. Use the game’s own FPS limiter if you need a cap. <a href="https://github.com/flightlessmango/MangoHud#gamescope">MangoApp setup</a></small>
               </div>
             </div>
+            <label class="option">
+              <span><strong>Show shader compilation</strong><small>Show when DXVK is preparing graphics shaders. This helps tell whether a slowdown is caused by shader compilation in a DirectX 9–11 game.</small><small><code>DXVK_HUD=compiler</code></small></span>
+              <input type="checkbox" id="dxvkCompiler">
+            </label>
           </fieldset>
 
           <fieldset data-group>
@@ -132,6 +136,10 @@
             <label class="option" data-keywords="NVIDIA 595 legacy HDR WSI">
               <span><strong>HDR on older NVIDIA drivers</strong><small>Ask DXVK to report HDR support to the game. Try this with Proton-CachyOS and NVIDIA drivers older than version 595.</small><small><code>DXVK_HDR=1</code></small><small id="legacyDxvkHdr-note" class="guide"></small></span>
               <input type="checkbox" id="legacyDxvkHdr" aria-describedby="legacyDxvkHdr-note">
+            </label>
+            <label class="option">
+              <span><strong>Use SDL for controllers in Proton</strong><small>Switch to an alternative controller input method. Try it if a controller drifts or behaves incorrectly, as reported in Elden Ring.</small><small><code>PROTON_USE_SDL=1</code></small><small id="protonSdl-note" class="guide"></small></span>
+              <input type="checkbox" id="protonSdl" aria-describedby="protonSdl-note">
             </label>
             <label class="option" data-keywords="x11 wayland cursor mouse native linux counter-strike cs2 team fortress tf2">
               <span><strong>SDL video backend</strong><small>Choose how a native Linux game opens its window. Try X11 if the cursor gets stuck in Counter-Strike 2, or Wayland if it escapes the window in Team Fortress 2.</small><small><code>SDL_VIDEODRIVER</code></small></span>
@@ -198,6 +206,14 @@
               <span><strong>Save a Proton debug log</strong><small>Record what happens when a Windows game starts. If it fails to open or crashes, look for <code>steam-&lt;appid&gt;.log</code> in your home folder, where <code>&lt;appid&gt;</code> is the game’s Steam ID.</small><small><code>PROTON_LOG=1</code></small></span>
               <input type="checkbox" id="protonLog">
             </label>
+            <label class="option">
+              <span><strong>Disable Proton NTSync</strong><small>Turn off a method Proton uses to coordinate game threads. Try it for launch failures like those reported in Deadlock. It only matters if Proton is using NTSync.</small><small><code>PROTON_NO_NTSYNC=1</code></small></span>
+              <input type="checkbox" id="noNtsync">
+            </label>
+            <label class="option">
+              <span><strong>Disable Proton FSync</strong><small>Turn off FSync when Proton is using it. Try it for freezes or crashes such as those reported in Red Dead Redemption 2. Test one sync change at a time.</small><small><code>PROTON_NO_FSYNC=1</code></small></span>
+              <input type="checkbox" id="noFsync">
+            </label>
             <label class="option" data-keywords="Enshrouded Lossless Scaling lsfg-vk">
               <span><strong>Disable Lossless Scaling frame generation</strong><small>Turn off the third-party lsfg-vk layer for this game. Try this if a game stops launching or crashes with that layer installed.</small><small><code>DISABLE_LSFGVK=1</code></small></span>
               <input type="checkbox" id="disableLsfg">
@@ -213,6 +229,10 @@
             <label class="option">
               <span><strong>Disable Vulkan opacity micromaps</strong><small>Turns off a ray-tracing feature used for objects like leaves and fences. Try it for Cyberpunk 2077 ray-tracing crashes before turning off ray tracing entirely.</small><small><code>VKD3D_DISABLE_EXTENSIONS</code></small></span>
               <input type="checkbox" id="noMicromaps">
+            </label>
+            <label class="option">
+              <span><strong>Reduce GPU memory use for uploads</strong><small>Keep DirectX 12 upload buffers out of CPU-accessible video memory. Try it for crashes like those reported in Elden Ring. It may lower performance.</small><small><code>VKD3D_CONFIG=no_upload_hvv</code></small></span>
+              <input type="checkbox" id="noUploadHvv">
             </label>
           </fieldset>
         </div>

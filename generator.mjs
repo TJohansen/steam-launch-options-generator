@@ -7,6 +7,7 @@ export function generateLaunchString({
   rdna3Mlfg = false, protonWayland = false, forceHdr = false, legacyDxvkHdr = false,
   mangohud = false, fpsCap = '', gamescope = null, protonLog = false, disableLsfg = false,
   sdlVideo = '', dotaPulse = false, noDxr = false, noMicromaps = false,
+  dxvkCompiler = false, protonSdl = false, noNtsync = false, noFsync = false, noUploadHvv = false,
   manual = '', placement = 'before',
 } = {}) {
   if (manual.includes('%command%')) {
@@ -44,6 +45,7 @@ export function generateLaunchString({
     gamescopeArgs.push('--');
   }
 
+  const vkd3dConfig = [noDxr && 'nodxr', noUploadHvv && 'no_upload_hvv'].filter(Boolean).join(',');
   const parts = [
     fsr && 'PROTON_FSR4_UPGRADE=1',
     mlfg && 'PROTON_MLFG_UPGRADE=1',
@@ -54,9 +56,13 @@ export function generateLaunchString({
     legacyDxvkHdr && 'DXVK_HDR=1',
     cap && `MANGOHUD_CONFIG=fps_limit=${cap},fps_limit_method=early`,
     protonLog && 'PROTON_LOG=1',
+    dxvkCompiler && 'DXVK_HUD=compiler',
+    protonSdl && 'PROTON_USE_SDL=1',
+    noNtsync && 'PROTON_NO_NTSYNC=1',
+    noFsync && 'PROTON_NO_FSYNC=1',
     disableLsfg && 'DISABLE_LSFGVK=1',
     ['x11', 'wayland'].includes(sdlVideo) && `SDL_VIDEODRIVER=${sdlVideo}`,
-    noDxr && 'VKD3D_CONFIG=nodxr',
+    vkd3dConfig && `VKD3D_CONFIG=${vkd3dConfig}`,
     noMicromaps && 'VKD3D_DISABLE_EXTENSIONS=VK_KHR_opacity_micromap,VK_EXT_opacity_micromap',
     placement === 'before' && flags,
     ...gamescopeArgs,
