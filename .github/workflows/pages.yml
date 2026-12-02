@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           mkdir site
-          for file in index.html style.css app.js generator.mjs profile.mjs decoder-ui.mjs decoder.mjs decoder-options.mjs; do
+          for file in index.html style.css logo.png app.js generator.mjs profile.mjs decoder-ui.mjs decoder.mjs decoder-options.mjs; do
             if [[ ! -f "$file" || -L "$file" ]]; then
               printf 'Expected a regular site file at %s\n' "$file" >&2
               exit 1

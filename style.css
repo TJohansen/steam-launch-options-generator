@@ -10,7 +10,8 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: clamp(32px, 7vw, 88px) 0; }
-header { padding-bottom: 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+.app-header { display: flex; align-items: center; gap: clamp(8px, 2vw, 20px); padding-bottom: 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+.app-logo { width: clamp(58px, 10vw, 104px); height: auto; flex: none; }
 h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.07; letter-spacing: -.055em; margin: 0; }
 .intro { color: var(--muted); margin: 12px 0 0; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 26px; align-items: start; }
