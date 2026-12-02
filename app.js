@@ -21,11 +21,12 @@ const profileOptions = [
 const requiresOption = { rdna3Mlfg: mlfg, forceHdr: protonWayland };
 const groups = [...document.querySelectorAll('[data-group]')].map(group => ({
   group,
-  rows: [...group.querySelectorAll('.option')].map(row => ({
+  rows: [...group.querySelectorAll('.option, [data-search-row]')].map(row => ({
     row,
     keywords: `${row.textContent} ${row.dataset.keywords ?? ''}`.toLowerCase(),
   })),
 }));
+let openBeforeSearch = null;
 
 function setGenerations() {
   const choices = [['', vendor.value ? 'Select GPU generation' : 'Select GPU vendor first']];
@@ -36,12 +37,21 @@ function setGenerations() {
 
 function filterOptions() {
   const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const searching = terms.length > 0;
+  if (searching && !openBeforeSearch) {
+    openBeforeSearch = new Set(groups.filter(({ group }) => group.open).map(({ group }) => group));
+  }
+
   for (const { group, rows } of groups) {
     for (const { row, keywords } of rows) {
       row.hidden = !terms.every(term => keywords.includes(term));
     }
     group.hidden = rows.every(({ row }) => row.hidden);
+    if (searching) group.open = !group.hidden;
+    else if (openBeforeSearch) group.open = openBeforeSearch.has(group);
   }
+
+  if (!searching) openBeforeSearch = null;
   document.querySelector('#search-result').hidden = groups.some(({ group }) => !group.hidden);
 }
 
@@ -159,6 +169,8 @@ form.addEventListener('input', ({ target }) => {
 form.addEventListener('submit', (event) => event.preventDefault());
 document.querySelector('#reset').addEventListener('click', () => {
   form.reset();
+  openBeforeSearch = null;
+  for (const { group } of groups) group.open = false;
   setGenerations();
   filterOptions();
   render();

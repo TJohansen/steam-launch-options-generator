@@ -14,8 +14,18 @@ header { padding-bottom: 30px; border-bottom: 1px solid var(--line); margin-bott
 h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.07; letter-spacing: -.055em; margin: 0; }
 .intro { color: var(--muted); margin: 12px 0 0; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 26px; align-items: start; }
-fieldset, .preview, .decoder-panel { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: #191e27; padding: 16px 20px 20px; }
+fieldset, .preview, .decoder-panel, .option-category { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: #191e27; padding: 16px 20px 20px; }
 fieldset { margin: 0 0 18px; }
+.option-category { padding: 0; margin-bottom: 10px; }
+.option-category > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  border-radius: inherit;
+  font-weight: 700;
+}
+.option-category > summary:hover { background: #222a37; }
+.option-category > summary::marker { color: var(--accent); }
+.category-body { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
 legend, h2 { font-size: 1.07rem; font-weight: 700; }
 legend { padding: 0 6px; margin-left: -6px; }
 h2 { margin: 0 0 14px; }
