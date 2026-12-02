@@ -8,6 +8,7 @@ export function generateLaunchString({
   mangohud = false, fpsCap = '', gamescope = null, protonLog = false, disableLsfg = false,
   sdlVideo = '', dotaPulse = false, noDxr = false, noMicromaps = false,
   dxvkCompiler = false, protonSdl = false, noNtsync = false, noFsync = false, noUploadHvv = false,
+  dlssUpgrade = false, disableXalia = false,
   manual = '', placement = 'before',
 } = {}) {
   if (manual.includes('%command%')) {
@@ -48,6 +49,7 @@ export function generateLaunchString({
   const vkd3dConfig = [noDxr && 'nodxr', noUploadHvv && 'no_upload_hvv'].filter(Boolean).join(',');
   const parts = [
     fsr && 'PROTON_FSR4_UPGRADE=1',
+    dlssUpgrade && 'PROTON_DLSS_UPGRADE=1',
     mlfg && 'PROTON_MLFG_UPGRADE=1',
     indicator && 'PROTON_FSR4_INDICATOR=1',
     mlfg && rdna3Mlfg && 'DXIL_SPIRV_CONFIG=wmma_rdna3_workaround',
@@ -58,6 +60,7 @@ export function generateLaunchString({
     protonLog && 'PROTON_LOG=1',
     dxvkCompiler && 'DXVK_HUD=compiler',
     protonSdl && 'PROTON_USE_SDL=1',
+    disableXalia && 'PROTON_USE_XALIA=0',
     noNtsync && 'PROTON_NO_NTSYNC=1',
     noFsync && 'PROTON_NO_FSYNC=1',
     disableLsfg && 'DISABLE_LSFGVK=1',

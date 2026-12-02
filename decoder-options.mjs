@@ -1,4 +1,8 @@
 const protonSwitches = {
+  PROTON_DLSS_UPGRADE: 'Downloads newer DLSS libraries for a compatible game on supported Proton forks. Some builds also accept a version.',
+  PROTON_USE_NTSYNC: 'Appears to request NTSync, but this exact switch is unverified. GE-Proton enables NTSync automatically when supported and documents PROTON_NO_NTSYNC to disable it.',
+  PROTON_VKD3D_HEAP: 'A retired Proton-CachyOS switch for a vkd3d-proton descriptor heap path. Behavior depends on the build.',
+  PROTON_ENABLE_HDR: 'A legacy HDR switch. Current GE-Proton detects HDR automatically and uses PROTON_FORCE_HDR for its Wayland override. Proton-CachyOS documents DXVK_HDR as the replacement.',
   PROTON_USE_SDL: 'Uses SDL for controller input instead of the usual input path on supported Proton builds.',
   PROTON_ENABLE_WAYLAND: 'Uses Wine’s Wayland driver so a Windows game can talk directly to your Wayland desktop. Requires a Proton build with that driver.',
   PROTON_FORCE_HDR: 'With supported GE-Proton builds, tells a game that an HDR display is available through Wine Wayland.',
@@ -14,6 +18,11 @@ const protonSwitches = {
 };
 
 const environmentOptions = {
+  __GL_SHADER_DISK_CACHE_PATH: 'Sets a custom directory for NVIDIA’s on-disk shader cache. The path needs to be writable and visible to the game.',
+  __GL_SHADER_DISK_CACHE_SIZE: 'Requests an NVIDIA shader cache size in bytes. Actual cache behavior depends on the driver and cleanup settings.',
+  __GL_SHADER_DISK_CACHE_SKIP_CLEANUP: 'Asks NVIDIA to skip shader cache cleanup when set to 1. The cache may accumulate files and use more disk space.',
+  GST_PLUGIN_PATH_1_0: 'Adds a directory to GStreamer’s plugin search path. Its plugins must be compatible with the game’s runtime.',
+  GST_PLUGIN_FEATURE_RANK: 'Changes which GStreamer plugins are preferred. This can prioritize hardware video decoding if the decoder is available.',
   DISABLE_LSFGVK: 'Turns off the lsfg-vk Lossless Scaling frame generation layer for this launch.',
   DXVK_HDR: 'Asks DXVK to report HDR support when the game and graphics setup can use it.',
   DXVK_NO_HDR: 'Turns off DXVK HDR detection on Proton builds that support this setting.',
@@ -81,6 +90,27 @@ export function describeEnvironment(name, value) {
 
   const values = value.split(',');
   switch (name) {
+    case 'PROTON_USE_XALIA':
+      return value === '0'
+        ? 'Disables Xalia, Proton’s optional controller-friendly interface for keyboard-and-mouse menus.'
+        : 'Configures Xalia, Proton’s optional controller-friendly interface for keyboard-and-mouse menus.';
+    case 'PROTON_NVIDIA_LIBS':
+      return value === '0'
+        ? 'Disables the fork’s optional alternative NVIDIA libraries, which can provide features such as hardware PhysX.'
+        : 'Requests the fork’s optional alternative NVIDIA libraries, which can provide features such as hardware PhysX.';
+    case 'GST_PLUGIN_FEATURE_RANK':
+      if (values.includes('vulkanh264dec:MAX') && values.includes('avdec_h264:100')) {
+        return 'Gives the Vulkan H.264 decoder maximum priority and sets the software H.264 decoder to rank 100, if both are visible to GStreamer.';
+      }
+      return environmentOptions.GST_PLUGIN_FEATURE_RANK;
+    case 'LD_PRELOAD':
+      if (/(?:^|[ :/])libmimalloc\.so(?:[. :]|$)/.test(value)) {
+        return 'Preloads mimalloc as a replacement memory allocator. The library must be installed and visible to the runtime.';
+      }
+      return environmentOptions.LD_PRELOAD;
+    case 'WINEDLLOVERRIDES':
+      if (value === 'dwmapi=n,b') return 'Tells Wine to try a native Windows dwmapi DLL first and fall back to Wine’s built-in version.';
+      return environmentOptions.WINEDLLOVERRIDES;
     case 'MANGOHUD_CONFIG': {
       const cap = values.find(option => /^fps_limit=\d+$/.test(option.trim()))?.split('=')[1];
       if (cap === '0') return 'Sets MangoHud options for this launch. An FPS cap of 0 leaves the frame rate unlimited.';
@@ -98,6 +128,10 @@ export function describeEnvironment(name, value) {
       const settings = value.split(/[,;]/).map(setting => setting.trim());
       const descriptions = [
         settings.includes('nodxr') && 'Disables DirectX ray tracing for games using vkd3d-proton.',
+        settings.includes('descriptor_heap') && 'Opts into a Vulkan resource-binding path on older vkd3d-proton builds which recognize this switch.',
+        settings.includes('no_staggered_submit') && 'Disables a GPU queue scheduling path. Some Unreal Engine profiles already do this.',
+        settings.includes('small_vram_rebar') && 'Lowers the VRAM threshold for using CPU-accessible video memory for uploads.',
+        settings.includes('no_invariant_position') && 'Turns off a shader position workaround, with effects that depend on the game and build.',
         settings.includes('no_upload_hvv') && 'Keeps DirectX 12 upload buffers out of CPU-accessible video memory, which may lower performance.',
       ].filter(Boolean);
       return descriptions.join(' ') || 'Changes settings for vkd3d-proton, which runs DirectX 12 games through Vulkan.';

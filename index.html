@@ -104,7 +104,7 @@
           </fieldset>
 
           <fieldset data-group>
-            <legend>FSR and frame generation</legend>
+            <legend>Upscaling and frame generation</legend>
             <p class="hint" id="fsr-help">FSR is AMD’s technology for upscaling and generating frames. Support depends on the game, graphics driver, and Proton build. <a id="proton-docs">Build documentation</a></p>
             <label class="option">
               <span><strong>FSR 4 upgrade</strong><small>Lets compatible games use FSR 4 upscaling in place of FSR 3.1 for a sharper image at lower rendering resolutions.</small><small><code>PROTON_FSR4_UPGRADE=1</code></small><small id="fsr-note" class="guide"></small></span>
@@ -121,6 +121,10 @@
             <label class="option" data-keywords="FSR 4 MLFG Radeon RX 7000">
               <span><strong>RDNA 3 frame-generation workaround</strong><small>Helps machine-learning frame generation work on some Radeon RX 7000 setups. Enable the frame-generation option above first.</small><small><code>DXIL_SPIRV_CONFIG=wmma_rdna3_workaround</code></small><small id="rdna3Mlfg-note" class="guide"></small></span>
               <input type="checkbox" id="rdna3Mlfg" aria-describedby="rdna3Mlfg-note">
+            </label>
+            <label class="option" data-keywords="NVIDIA RTX DLSS upscaling">
+              <span><strong>Update the game’s DLSS libraries</strong><small>Download newer DLSS libraries for a game that already supports DLSS. Requires an NVIDIA RTX card and a supported Proton build.</small><small><code>PROTON_DLSS_UPGRADE=1</code></small><small id="dlssUpgrade-note" class="guide"></small></span>
+              <input type="checkbox" id="dlssUpgrade" aria-describedby="dlssUpgrade-note">
             </label>
           </fieldset>
           <fieldset data-group>
@@ -140,6 +144,10 @@
             <label class="option">
               <span><strong>Use SDL for controllers in Proton</strong><small>Switch to an alternative controller input method. Try it if a controller drifts or behaves incorrectly, as reported in Elden Ring.</small><small><code>PROTON_USE_SDL=1</code></small><small id="protonSdl-note" class="guide"></small></span>
               <input type="checkbox" id="protonSdl" aria-describedby="protonSdl-note">
+            </label>
+            <label class="option" data-keywords="controller gamepad launcher">
+              <span><strong>Disable Xalia</strong><small>Turn off Proton’s optional controller-friendly interface for keyboard-and-mouse menus and launchers. Try this if it interferes with your controls.</small><small><code>PROTON_USE_XALIA=0</code></small><small id="disableXalia-note" class="guide"></small></span>
+              <input type="checkbox" id="disableXalia" aria-describedby="disableXalia-note">
             </label>
             <label class="option" data-keywords="x11 wayland cursor mouse native linux counter-strike cs2 team fortress tf2">
               <span><strong>SDL video backend</strong><small>Choose how a native Linux game opens its window. Try X11 if the cursor gets stuck in Counter-Strike 2, or Wayland if it escapes the window in Team Fortress 2.</small><small><code>SDL_VIDEODRIVER</code></small></span>

@@ -67,6 +67,17 @@ export function getFsrCompatibility({ vendor, generation, proton }, option) {
   };
 }
 
+export function getDlssCompatibility({ vendor, generation, proton }) {
+  const rtxGeneration = vendor === 'nvidia' && ['blackwell', 'ada', 'ampere', 'turing'].includes(generation);
+  const available = rtxGeneration && (proton === 'cachyos' || proton === 'ge');
+  return {
+    available,
+    note: available
+      ? 'Use with a supported game and Proton build.' + (generation === 'turing' ? ' For this generation, use an RTX card.' : '')
+      : 'Choose an NVIDIA RTX generation and Proton-CachyOS or GE-Proton for documented support.',
+  };
+}
+
 export function getDisplayCompatibility({ vendor, proton }, option) {
   switch (option) {
     case 'protonWayland': {
@@ -82,6 +93,11 @@ export function getDisplayCompatibility({ vendor, proton }, option) {
       return {
         available: proton === 'cachyos' || proton === 'ge',
         note: 'Documented for supported Proton-CachyOS and GE-Proton builds. This can change which controller features are available.',
+      };
+    case 'disableXalia':
+      return {
+        available: ['valve', 'cachyos', 'ge'].includes(proton),
+        note: 'Xalia can turn itself on for certain windows. This setting turns it off on builds that support it.',
       };
     case 'forceHdr':
       return {

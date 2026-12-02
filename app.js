@@ -1,4 +1,4 @@
-import { generations, getDisplayCompatibility, getFsrCompatibility, getProtonDocs } from './profile.mjs';
+import { generations, getDisplayCompatibility, getDlssCompatibility, getFsrCompatibility, getProtonDocs } from './profile.mjs';
 import { generateLaunchString } from './generator.mjs';
 
 const form = document.querySelector('#options');
@@ -11,10 +11,11 @@ const { performance, gamemode, fsr, mlfg, indicator, manual, placement,
   noDxr, noMicromaps, rdna3Mlfg, protonWayland, forceHdr, legacyDxvkHdr,
   mangohud, fpsCap, gamescope, gameWidth, gameHeight, outputWidth, outputHeight,
   gamescopeFullscreen, gamescopeGrabCursor, gamescopeHdr, protonLog, disableLsfg,
-  dxvkCompiler, protonSdl, noNtsync, noFsync, noUploadHvv } = form.elements;
+  dxvkCompiler, protonSdl, noNtsync, noFsync, noUploadHvv, dlssUpgrade, disableXalia } = form.elements;
 const profileOptions = [
+  { options: [dlssUpgrade], getCompatibility: getDlssCompatibility },
   { options: [fsr, mlfg, indicator, rdna3Mlfg], getCompatibility: getFsrCompatibility },
-  { options: [protonWayland, forceHdr, legacyDxvkHdr, protonSdl], getCompatibility: getDisplayCompatibility },
+  { options: [protonWayland, forceHdr, legacyDxvkHdr, protonSdl, disableXalia], getCompatibility: getDisplayCompatibility },
 ];
 const requiresOption = { rdna3Mlfg: mlfg, forceHdr: protonWayland };
 const groups = [...document.querySelectorAll('[data-group]')].map(group => ({

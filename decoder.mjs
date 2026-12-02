@@ -118,6 +118,11 @@ function readFlag(token, next, catalog) {
 export function decodeLaunchString(source) {
   const { tokens, warning } = tokenize(source);
   const parts = [];
+  const warnings = warning ? [warning] : [];
+  if (tokens.filter(token => token.value === '%command%').length > 1) {
+    warnings.push('This string contains more than one %command% placeholder. Use one for a normal Steam launch.');
+  }
+  let misplacedSetting = false;
   const add = (text, description) => parts.push({ text, description });
   let context = 'prefix';
   let nextIsRedirectTarget = false;
@@ -170,6 +175,10 @@ export function decodeLaunchString(source) {
       context = 'command';
       continue;
     }
+    if (context === 'game' && value.startsWith('-ini:')) {
+      add(text, 'Passes an engine configuration override to the game. The supported keys and values are game-specific.');
+      continue;
+    }
     if (optionStart.test(value)) {
       const catalog = context === 'gamescope' ? gamescopeFlags : gameFlags;
       const flag = ['gamescope', 'game', 'prefix'].includes(context) && readFlag(tokens[index], next, catalog);
@@ -190,6 +199,9 @@ export function decodeLaunchString(source) {
       if (program === 'bash' || program === 'sh') context = 'shell';
       else if (program === 'gamescope' || program === 'env') context = program;
       else context = 'wrapper';
+    } else if (setting && context === 'game') {
+      misplacedSetting = true;
+      add(text, 'Looks like an environment setting after %command%. Steam passes it to the game as an argument here.');
     } else if (setting && (context === 'wrapper' || context === 'gamescope')) {
       add(text, 'Looks like an environment setting in an argument position. Put it before the launcher or after env to set it for the command.');
     } else if (context === 'prefix' || context === 'env' || context === 'wrapper') {
@@ -199,5 +211,8 @@ export function decodeLaunchString(source) {
       add(text, 'Passed as an argument. Its meaning depends on the game or program receiving it.');
     }
   }
-  return { parts, warning };
+  if (misplacedSetting) {
+    warnings.push('An environment setting appears after %command%. Move it before the launcher if it should configure the game’s environment.');
+  }
+  return { parts, warning: warnings.join(' ') };
 }
