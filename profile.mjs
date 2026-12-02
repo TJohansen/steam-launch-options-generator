@@ -112,6 +112,13 @@ export function getDisplayCompatibility({ vendor, proton }, option) {
   }
 }
 
+export function getAmdGraphicsCompatibility({ vendor }, option) {
+  const requirement = option === 'mesaAntiLag'
+    ? 'Requires the Mesa Anti-Lag Vulkan layer to be installed and visible to the game.'
+    : 'Requires Mesa’s RADV Vulkan driver.';
+  return { available: vendor === 'amd', note: requirement };
+}
+
 export function getProtonDocs(proton) {
   return builds[proton]?.docs ?? '';
 }

@@ -179,7 +179,7 @@ export function decodeLaunchString(source) {
       add(text, 'Passes an engine configuration override to the game. The supported keys and values are game-specific.');
       continue;
     }
-    if (optionStart.test(value)) {
+    if (optionStart.test(value) || (context === 'game' && gameFlags.has(value))) {
       const catalog = context === 'gamescope' ? gamescopeFlags : gameFlags;
       const flag = ['gamescope', 'game', 'prefix'].includes(context) && readFlag(tokens[index], next, catalog);
       if (flag) {

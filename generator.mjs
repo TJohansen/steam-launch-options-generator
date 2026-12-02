@@ -5,10 +5,10 @@ function isPositiveInteger(value) {
 export function generateLaunchString({
   performance = false, gamemode = false, fsr = false, mlfg = false, indicator = false,
   rdna3Mlfg = false, protonWayland = false, forceHdr = false, legacyDxvkHdr = false,
-  mangohud = false, fpsCap = '', gamescope = null, protonLog = false, disableLsfg = false,
+  mangohud = false, fpsCap = '', fpsLimiter = mangohud ? 'mangohud' : '', gamescope = null, protonLog = false, disableLsfg = false,
   sdlVideo = '', dotaPulse = false, noDxr = false, noMicromaps = false,
   dxvkCompiler = false, protonSdl = false, noNtsync = false, noFsync = false, noUploadHvv = false,
-  dlssUpgrade = false, disableXalia = false,
+  dlssUpgrade = false, disableXalia = false, disableRadvHiz = false, mesaAntiLag = false,
   manual = '', placement = 'before',
 } = {}) {
   if (manual.includes('%command%')) {
@@ -20,9 +20,11 @@ export function generateLaunchString({
     return { command: '', error: 'Choose where to place your manual flags.' };
   }
 
-  const cap = mangohud && !gamescope ? String(fpsCap).trim() : '';
+  const useDxvkCap = fpsLimiter === 'dxvk';
+  const useMangoCap = fpsLimiter === 'mangohud' && mangohud && !gamescope;
+  const cap = useDxvkCap || useMangoCap ? String(fpsCap).trim() : '';
   if (cap && !isPositiveInteger(cap)) {
-    return { command: '', error: 'Enter a positive whole number for the MangoHud FPS cap, or leave it blank.' };
+    return { command: '', error: 'Enter a positive whole number for the FPS cap, or leave it blank.' };
   }
 
   const gamescopeArgs = [];
@@ -56,7 +58,9 @@ export function generateLaunchString({
     protonWayland && 'PROTON_ENABLE_WAYLAND=1',
     protonWayland && forceHdr && !gamescope && 'PROTON_FORCE_HDR=1',
     legacyDxvkHdr && 'DXVK_HDR=1',
-    cap && `MANGOHUD_CONFIG=fps_limit=${cap},fps_limit_method=early`,
+    cap && (useDxvkCap ? `DXVK_CONFIG="dxvk.maxFrameRate = ${cap}"` : `MANGOHUD_CONFIG=fps_limit=${cap},fps_limit_method=early`),
+    disableRadvHiz && 'RADV_DEBUG=nohiz',
+    mesaAntiLag && 'ENABLE_LAYER_MESA_ANTI_LAG=1',
     protonLog && 'PROTON_LOG=1',
     dxvkCompiler && 'DXVK_HUD=compiler',
     protonSdl && 'PROTON_USE_SDL=1',

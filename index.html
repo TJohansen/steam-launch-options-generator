@@ -84,17 +84,26 @@
           </fieldset>
 
           <fieldset data-group>
-            <legend>On-screen performance display</legend>
+            <legend>Performance display and frame limits</legend>
             <div class="option option-details" data-keywords="MANGOHUD_CONFIG fps_limit fps_limit_method --mangoapp">
               <label class="option-toggle">
                 <span><strong>MangoHud overlay</strong><small>See your frame rate and other performance stats while you play. Install MangoHud on your Linux system first.</small><small><code>mangohud</code> · With Gamescope, install MangoApp for <code>--mangoapp</code>.</small></span>
                 <input type="checkbox" id="mangohud">
               </label>
-              <div class="option-settings" id="mango-settings" hidden>
-                <label class="field-label" for="fpsCap">FPS cap (optional)</label>
+              <small class="guide" id="mango-gamescope-note" hidden>Gamescope uses MangoApp for the overlay. <a href="https://github.com/flightlessmango/MangoHud#gamescope">MangoApp setup</a></small>
+            </div>
+            <div class="option option-details" data-keywords="FPS frame rate cap limiter DXVK_CONFIG dxvk.maxFrameRate MANGOHUD_CONFIG">
+              <label class="field-label" for="fpsLimiter">FPS limiter</label>
+              <select id="fpsLimiter" aria-describedby="fps-limiter-help">
+                <option value="">Off</option>
+                <option value="mangohud">MangoHud</option>
+                <option value="dxvk">DXVK</option>
+              </select>
+              <small id="fps-limiter-help">Use one frame limiter at a time. MangoHud requires its overlay outside Gamescope. DXVK requires a build that supports dxvk.maxFrameRate, and also works with DirectX 12 games that use DXVK for presentation.</small>
+              <div class="option-settings" id="fps-settings" hidden>
+                <label class="field-label" for="fpsCap">FPS cap</label>
                 <input class="number-input" type="text" inputmode="numeric" id="fpsCap" placeholder="60" autocomplete="off" aria-describedby="fps-cap-help">
-                <small id="fps-cap-help">Limit how many frames the game draws per second. With frame generation, your screen can show more frames than this cap. Leave blank to use your usual settings.</small>
-                <small class="guide" id="mango-gamescope-note" hidden>Gamescope uses MangoApp for the overlay. Use the game’s own FPS limiter if you need a cap. <a href="https://github.com/flightlessmango/MangoHud#gamescope">MangoApp setup</a></small>
+                <small id="fps-cap-help">Enter a positive whole number. Frame generation may affect how many frames are displayed.</small>
               </div>
             </div>
             <label class="option">
@@ -129,8 +138,9 @@
           </fieldset>
           <fieldset data-group>
             <legend>Display, HDR, and input</legend>
+            <p class="hint">For desktop HDR, enable HDR on a supported display and use native Wine Wayland on a compatible Wayland desktop. For Gamescope, enable its HDR output and use Proton’s default display driver. Then enable HDR in the game if needed. <a href="https://github.com/GloriousEggroll/proton-ge-custom#enable-hdr">HDR setup</a></p>
             <label class="option" data-keywords="winewayland xwayland">
-              <span><strong>Native Wayland for Proton games</strong><small>Lets Windows games running through Proton talk directly to your Wayland desktop. Try it for desktop HDR on a supported screen with HDR enabled.</small><small><code>PROTON_ENABLE_WAYLAND=1</code></small><small id="protonWayland-note" class="guide"></small></span>
+              <span><strong>Native Wayland for Proton games</strong><small>Lets Windows games running through Proton talk directly to your Wayland desktop. The Steam Overlay may stop working or have limited functionality with this option, depending on your Proton build.</small><small><code>PROTON_ENABLE_WAYLAND=1</code></small><small id="protonWayland-note" class="guide"></small></span>
               <input type="checkbox" id="protonWayland" aria-describedby="protonWayland-note">
             </label>
             <label class="option" data-keywords="GE-Proton workaround">
@@ -193,7 +203,7 @@
                   <input type="checkbox" id="gamescopeGrabCursor">
                 </label>
                 <label class="option-toggle">
-                  <span><strong>HDR output</strong><small>Ask Gamescope to output HDR. Requires an HDR-capable display and a Gamescope setup that supports HDR.</small></span>
+                  <span><strong>HDR output</strong><small>Use Gamescope’s HDR output with a compatible display and setup. Leave native Wine Wayland off to use Gamescope’s XWayland HDR path.</small></span>
                   <input type="checkbox" id="gamescopeHdr">
                 </label>
               </div>
@@ -225,6 +235,18 @@
             <label class="option" data-keywords="Enshrouded Lossless Scaling lsfg-vk">
               <span><strong>Disable Lossless Scaling frame generation</strong><small>Turn off the third-party lsfg-vk layer for this game. Try this if a game stops launching or crashes with that layer installed.</small><small><code>DISABLE_LSFGVK=1</code></small></span>
               <input type="checkbox" id="disableLsfg">
+            </label>
+          </fieldset>
+
+          <fieldset data-group>
+            <legend>AMD graphics troubleshooting</legend>
+            <label class="option" data-keywords="Crimson Desert artifact black outlines RADV HiZ">
+              <span><strong>Disable hierarchical depth optimization (RADV)</strong><small>Try this for black outlines or cracks on surfaces, as reported in Crimson Desert. It can reduce performance. Turn it back off if the game fails to launch.</small><small><code>RADV_DEBUG=nohiz</code></small><small id="disableRadvHiz-note" class="guide"></small></span>
+              <input type="checkbox" id="disableRadvHiz" aria-describedby="disableRadvHiz-note">
+            </label>
+            <label class="option" data-keywords="Crimson Desert AMD Anti-Lag 2 latency frame generation">
+              <span><strong>Enable AMD Anti-Lag 2 (Mesa layer)</strong><small>Load the Mesa Anti-Lag layer, then enable Anti-Lag 2 in the game if available. If Crimson Desert crashes with FSR frame generation enabled, try turning this off and retest.</small><small><code>ENABLE_LAYER_MESA_ANTI_LAG=1</code></small><small id="mesaAntiLag-note" class="guide"></small></span>
+              <input type="checkbox" id="mesaAntiLag" aria-describedby="mesaAntiLag-note">
             </label>
           </fieldset>
 

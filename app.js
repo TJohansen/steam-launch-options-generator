@@ -1,4 +1,4 @@
-import { generations, getDisplayCompatibility, getDlssCompatibility, getFsrCompatibility, getProtonDocs } from './profile.mjs';
+import { generations, getAmdGraphicsCompatibility, getDisplayCompatibility, getDlssCompatibility, getFsrCompatibility, getProtonDocs } from './profile.mjs';
 import { generateLaunchString } from './generator.mjs';
 
 const form = document.querySelector('#options');
@@ -9,10 +9,11 @@ const status = document.querySelector('#copy-status');
 const { performance, gamemode, fsr, mlfg, indicator, manual, placement,
   distro, vendor, generation, proton, search, override, sdlVideo, dotaPulse,
   noDxr, noMicromaps, rdna3Mlfg, protonWayland, forceHdr, legacyDxvkHdr,
-  mangohud, fpsCap, gamescope, gameWidth, gameHeight, outputWidth, outputHeight,
+  mangohud, fpsLimiter, fpsCap, gamescope, gameWidth, gameHeight, outputWidth, outputHeight,
   gamescopeFullscreen, gamescopeGrabCursor, gamescopeHdr, protonLog, disableLsfg,
-  dxvkCompiler, protonSdl, noNtsync, noFsync, noUploadHvv, dlssUpgrade, disableXalia } = form.elements;
+  dxvkCompiler, protonSdl, noNtsync, noFsync, noUploadHvv, dlssUpgrade, disableXalia, disableRadvHiz, mesaAntiLag } = form.elements;
 const profileOptions = [
+  { options: [disableRadvHiz, mesaAntiLag], getCompatibility: getAmdGraphicsCompatibility },
   { options: [dlssUpgrade], getCompatibility: getDlssCompatibility },
   { options: [fsr, mlfg, indicator, rdna3Mlfg], getCompatibility: getFsrCompatibility },
   { options: [protonWayland, forceHdr, legacyDxvkHdr, protonSdl, disableXalia], getCompatibility: getDisplayCompatibility },
@@ -88,9 +89,15 @@ function render() {
     }
   }
   document.querySelector('#override-row').hidden = !hasUnverified;
-  document.querySelector('#mango-settings').hidden = !mangohud.checked;
-  document.querySelector('#mango-gamescope-note').hidden = !gamescope.checked;
-  fpsCap.disabled = gamescope.checked;
+  document.querySelector('#mango-gamescope-note').hidden = !mangohud.checked || !gamescope.checked;
+  document.querySelector('#fps-settings').hidden = !fpsLimiter.value;
+  fpsCap.disabled = !fpsLimiter.value || (fpsLimiter.value === 'mangohud' && (!mangohud.checked || gamescope.checked));
+  if (fpsLimiter.value === 'mangohud' && fpsCap.disabled) {
+    warnings.push('For a MangoHud FPS cap, enable MangoHud and turn off Gamescope. You can also choose DXVK for compatible games.');
+  }
+  if (gamescope.checked && gamescopeHdr.checked && enabled.protonWayland) {
+    warnings.push('For Gamescope HDR, turn off native Wine Wayland to use Gamescope’s XWayland HDR path.');
+  }
   document.querySelector('#gamescope-settings').hidden = !gamescope.checked;
   if (enabled.mlfg && !enabled.fsr) {
     warnings.push('Machine-learning frame generation needs FSR 4.0.3 or newer. Check your Proton build and enable the FSR 4 upgrade if needed.');
@@ -104,6 +111,7 @@ function render() {
     gamemode: gamemode.checked,
     ...enabled,
     mangohud: mangohud.checked,
+    fpsLimiter: fpsLimiter.value,
     fpsCap: fpsCap.value,
     gamescope: gamescope.checked ? {
       gameWidth: gameWidth.value,

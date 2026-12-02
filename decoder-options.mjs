@@ -1,10 +1,12 @@
 const protonSwitches = {
+  PROTON_NO_WM_DECORATION: 'Uses Wine’s window decorations instead of the window manager’s on supported Proton-CachyOS builds.',
+  PROTON_USE_WINE_VIRTUAL_DESKTOP: 'Appears to request a Wine virtual desktop. The exact switch is unverified and may depend on the Proton build.',
   PROTON_DLSS_UPGRADE: 'Downloads newer DLSS libraries for a compatible game on supported Proton forks. Some builds also accept a version.',
   PROTON_USE_NTSYNC: 'Appears to request NTSync, but this exact switch is unverified. GE-Proton enables NTSync automatically when supported and documents PROTON_NO_NTSYNC to disable it.',
   PROTON_VKD3D_HEAP: 'A retired Proton-CachyOS switch for a vkd3d-proton descriptor heap path. Behavior depends on the build.',
   PROTON_ENABLE_HDR: 'A legacy HDR switch. Current GE-Proton detects HDR automatically and uses PROTON_FORCE_HDR for its Wayland override. Proton-CachyOS documents DXVK_HDR as the replacement.',
   PROTON_USE_SDL: 'Uses SDL for controller input instead of the usual input path on supported Proton builds.',
-  PROTON_ENABLE_WAYLAND: 'Uses Wine’s Wayland driver so a Windows game can talk directly to your Wayland desktop. Requires a Proton build with that driver.',
+  PROTON_ENABLE_WAYLAND: 'Uses Wine’s Wayland driver so a Windows game can talk directly to your Wayland desktop. Requires a Proton build with that driver. The Steam Overlay may be unavailable or limited.',
   PROTON_FORCE_HDR: 'With supported GE-Proton builds, tells a game that an HDR display is available through Wine Wayland.',
   PROTON_FSR4_UPGRADE: 'Requests an upgrade to FSR 4 upscaling in a compatible game. Some Proton builds also accept a specific FSR version.',
   PROTON_FSR4_RDNA3_UPGRADE: 'Requests the RDNA 3 version of FSR 4 upscaling on older Proton builds that support this switch.',
@@ -18,6 +20,12 @@ const protonSwitches = {
 };
 
 const environmentOptions = {
+  ENABLE_LAYER_MESA_ANTI_LAG: 'Enables the installed Mesa Anti-Lag Vulkan layer when set to 1. The game must support Anti-Lag 2. In Crimson Desert, try disabling it if the game crashes with FSR frame generation enabled.',
+  AMD_VULKAN_ICD: 'Selects RADV or AMDVLK through AMDVLK’s driver-switching mechanism, when present.',
+  DXVK_FRAME_RATE: 'Sets a frame cap on older DXVK builds. Newer upstream uses dxvk.maxFrameRate via DXVK_CONFIG.',
+  DXVK_CONFIG: 'Sets DXVK configuration options for this launch.',
+  RADV_DEBUG: 'Sets Mesa RADV debugging and troubleshooting options.',
+  RADV_PERFTEST: 'Sets experimental Mesa RADV performance options. Available values depend on the Mesa version.',
   __GL_SHADER_DISK_CACHE_PATH: 'Sets a custom directory for NVIDIA’s on-disk shader cache. The path needs to be writable and visible to the game.',
   __GL_SHADER_DISK_CACHE_SIZE: 'Requests an NVIDIA shader cache size in bytes. Actual cache behavior depends on the driver and cleanup settings.',
   __GL_SHADER_DISK_CACHE_SKIP_CLEANUP: 'Asks NVIDIA to skip shader cache cleanup when set to 1. The cache may accumulate files and use more disk space.',
@@ -76,6 +84,9 @@ export const gameFlags = flags([
   ['-noborder', 'Requests a borderless window if the game supports this flag.'],
   ['-dx11 -d3d11', 'Requests the DirectX 11 renderer if the game supports this flag.'],
   ['-dx12 -d3d12', 'Requests the DirectX 12 renderer if the game supports this flag.'],
+  ['-launcher-skip', 'Appears to request skipping the launcher. Support in Gray Zone Warfare is unverified.'],
+  ['-intro-skip', 'Appears to request skipping the intro. Support in Gray Zone Warfare is unverified.'],
+  ['/WineDetectionEnabled:False', 'Appears to disable Wine detection in Crimson Desert. Support and its effect on graphics features are unverified.'],
   ['-vulkan', 'Requests the Vulkan renderer if the game supports this flag.'],
   ['-sdlaudiodriver', 'Selects an SDL audio driver in games that support this flag, such as Dota 2. The value pulse selects PulseAudio.', true],
   ['+fps_max', 'Sets the game’s FPS limit in games that support the fps_max console command.', true],
@@ -117,6 +128,21 @@ export function describeEnvironment(name, value) {
       const base = cap ? `Asks MangoHud to cap the game at ${cap} FPS.` : 'Sets MangoHud options for this launch.';
       return values.includes('fps_limit_method=early') ? base + ' Early timing aims for smoother frame pacing.' : base;
     }
+    case 'DXVK_CONFIG': {
+      const cap = /(?:^|;)\s*(?:dxvk|dxgi)\.maxFrameRate\s*=\s*([1-9][0-9]*)\s*(?:;|$)/.exec(value);
+      return cap ? `Sets the DXVK frame cap to ${cap[1]} FPS on supported builds.` : environmentOptions.DXVK_CONFIG;
+    }
+    case 'RADV_DEBUG':
+      if (values.includes('nohiz')) return 'Disables hierarchical depth optimization in Mesa RADV. It can help diagnose rendering artifacts and may reduce performance.';
+      return environmentOptions.RADV_DEBUG;
+    case 'RADV_PERFTEST': {
+      const descriptions = [
+        values.includes('gpl') && 'gpl requested graphics pipeline libraries on older Mesa and is absent from the current RADV option parser.',
+        values.includes('sam') && 'sam selects VRAM for command buffers. It does not enable Resizable BAR in hardware.',
+        values.includes('nggc') && 'nggc opts into Next Generation Geometry culling on supported GPUs.',
+      ].filter(Boolean);
+      return descriptions.join(' ') || environmentOptions.RADV_PERFTEST;
+    }
     case 'DXVK_HUD':
       if (value === 'compiler') return 'Shows when DXVK is compiling shaders in a DirectX 9–11 game.';
       return environmentOptions.DXVK_HUD;
@@ -127,6 +153,7 @@ export function describeEnvironment(name, value) {
     case 'VKD3D_CONFIG': {
       const settings = value.split(/[,;]/).map(setting => setting.trim());
       const descriptions = [
+        settings.includes('dxr') && 'Forces DirectX ray tracing to be exposed even when vkd3d-proton normally considers it unsafe.',
         settings.includes('nodxr') && 'Disables DirectX ray tracing for games using vkd3d-proton.',
         settings.includes('descriptor_heap') && 'Opts into a Vulkan resource-binding path on older vkd3d-proton builds which recognize this switch.',
         settings.includes('no_staggered_submit') && 'Disables a GPU queue scheduling path. Some Unreal Engine profiles already do this.',
@@ -136,8 +163,16 @@ export function describeEnvironment(name, value) {
       ].filter(Boolean);
       return descriptions.join(' ') || 'Changes settings for vkd3d-proton, which runs DirectX 12 games through Vulkan.';
     }
-    case 'VKD3D_DISABLE_EXTENSIONS':
-      return 'Hides the listed Vulkan features from vkd3d-proton. Opacity micromap extensions are optional ray-tracing features.';
+    case 'VKD3D_DISABLE_EXTENSIONS': {
+      const extensions = value.split(/[,;]/).map(extension => extension.trim());
+      const descriptions = [
+        'Hides the listed Vulkan features from vkd3d-proton.',
+        extensions.includes('VK_KHR_fragment_shading_rate') && 'Turns off variable-rate shading when this extension supplies it, which may reduce performance.',
+        extensions.some(extension => extension === 'VK_KHR_opacity_micromap' || extension === 'VK_EXT_opacity_micromap')
+          && 'Opacity micromaps are optional ray-tracing features.',
+      ].filter(Boolean);
+      return descriptions.join(' ');
+    }
     case 'DXIL_SPIRV_CONFIG':
       return values.includes('wmma_rdna3_workaround')
         ? 'Applies the RDNA 3 shader workaround used for FSR machine-learning frame generation on some Proton builds.'
