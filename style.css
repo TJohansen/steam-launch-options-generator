@@ -22,6 +22,7 @@ main { padding: clamp(26px, 5vw, 60px) 0 26px; }
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 8px 20px;
   padding: 16px 0 26px;
   border-top: 1px solid var(--line);
@@ -29,7 +30,8 @@ main { padding: clamp(26px, 5vw, 60px) 0 26px; }
   font-size: .875rem;
 }
 .app-footer p { margin: 0; }
-.app-footer a { display: inline-flex; align-items: center; gap: 6px; }
+.app-footer a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); }
+.app-footer a:hover, .app-footer a:focus-visible { color: #fff; }
 .app-header {
   display: flex;
   align-items: center;
