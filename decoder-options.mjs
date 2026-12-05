@@ -150,6 +150,13 @@ export function describeEnvironment(name, value) {
       if (value === 'wayland') return 'Asks an SDL game to use Wayland for its window. The desktop and the game’s SDL build must support it.';
       if (value === 'x11') return 'Asks an SDL game to use X11 for its window. On a Wayland desktop this usually runs through XWayland.';
       return 'Chooses how an SDL game opens its window. The available drivers depend on your system and the game.';
+    // https://github.com/HansKristian-Work/vkd3d-proton#frame-rate-limit
+    case 'VKD3D_FRAME_RATE':
+      if (value === '0') return 'Removes the vkd3d-proton frame cap for Direct3D 12 games on supported builds.';
+      if (/^[1-9][0-9]*$/.test(value)) {
+        return `Asks vkd3d-proton to cap a Direct3D 12 game at ${value} FPS on supported builds.`;
+      }
+      return 'Controls the frame cap for Direct3D 12 games on supported vkd3d-proton builds. A positive value sets the cap in FPS; 0 removes it.';
     case 'VKD3D_CONFIG': {
       const settings = value.split(/[,;]/).map(setting => setting.trim());
       const descriptions = [
