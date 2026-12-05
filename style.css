@@ -16,7 +16,19 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: clamp(26px, 5vw, 60px) 0 60px; }
+main, .app-footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+main { padding: clamp(26px, 5vw, 60px) 0 26px; }
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 16px 0 26px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .875rem;
+}
+.app-footer p { margin: 0; }
 .app-header {
   display: flex;
   align-items: center;
