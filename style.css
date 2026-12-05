@@ -29,6 +29,7 @@ main { padding: clamp(26px, 5vw, 60px) 0 26px; }
   font-size: .875rem;
 }
 .app-footer p { margin: 0; }
+.app-footer a { display: inline-flex; align-items: center; gap: 6px; }
 .app-header {
   display: flex;
   align-items: center;
