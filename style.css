@@ -19,12 +19,14 @@ body { margin: 0; }
 main, .app-footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 main { padding: clamp(26px, 5vw, 60px) 0 26px; }
 .app-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  --footer-inset: clamp(12px, 2vw, 16px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 20px;
-  padding: 16px 0 26px;
+  column-gap: 12px;
+  padding-block: 16px 26px;
+  /* The centered mark already sits 10px inside its link target. */
+  padding-inline: var(--footer-inset) calc(var(--footer-inset) - 10px);
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: .875rem;
