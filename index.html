@@ -99,14 +99,15 @@
                 </label>
                 <small class="guide" id="mango-gamescope-note" hidden>Gamescope uses MangoApp for the overlay. <a href="https://github.com/flightlessmango/MangoHud#gamescope">MangoApp setup</a></small>
               </div>
-              <div class="option option-details" data-keywords="FPS frame rate cap limiter DXVK_CONFIG dxvk.maxFrameRate MANGOHUD_CONFIG">
+              <div class="option option-details" data-keywords="FPS frame rate cap limiter DXVK_CONFIG dxvk.maxFrameRate MANGOHUD_CONFIG VKD3D_FRAME_RATE">
                 <label class="field-label" for="fpsLimiter">FPS limiter</label>
                 <select id="fpsLimiter" aria-describedby="fps-limiter-help">
                   <option value="">Off</option>
                   <option value="mangohud">MangoHud</option>
                   <option value="dxvk">DXVK</option>
+                  <option value="vkd3d">DirectX 12 (vkd3d-proton)</option>
                 </select>
-                <small id="fps-limiter-help">Use one frame limiter at a time. MangoHud requires its overlay outside Gamescope. DXVK requires a build that supports dxvk.maxFrameRate, and also works with DirectX 12 games that use DXVK for presentation.</small>
+                <small id="fps-limiter-help">Use one frame limiter at a time. MangoHud requires its overlay outside Gamescope. DXVK requires support for <code>dxvk.maxFrameRate</code> and can also cap DirectX 12 games that use DXVK for presentation. The vkd3d-proton limiter uses <code>VKD3D_FRAME_RATE</code>.</small>
                 <div class="option-settings" id="fps-settings" hidden>
                   <label class="field-label" for="fpsCap">FPS cap</label>
                   <input class="number-input" type="text" inputmode="numeric" id="fpsCap" placeholder="60" autocomplete="off" aria-describedby="fps-cap-help">
@@ -227,6 +228,11 @@
           <details class="option-category" data-group>
             <summary>Audio</summary>
             <div class="category-body">
+              <div class="option option-details">
+                <label class="field-label" for="pulseLatency">PulseAudio buffer (ms)</label>
+                <input class="number-input" type="text" inputmode="numeric" id="pulseLatency" autocomplete="off" aria-describedby="pulse-latency-help">
+                <small id="pulse-latency-help">Try a larger buffer for crackling in games using PulseAudio. It can increase audio delay. Leave blank to use the game’s default. <code>PULSE_LATENCY_MSEC</code></small>
+              </div>
               <label class="option">
                 <span><strong>PulseAudio backend for Dota 2</strong><small>Use PulseAudio for sound in the native Linux version of Dota 2. Try this if the audio cuts out.</small><small><code>-sdlaudiodriver pulse</code></small></span>
                 <input type="checkbox" id="dotaPulse">
@@ -237,6 +243,23 @@
           <details class="option-category" data-group>
             <summary>Launch troubleshooting</summary>
             <div class="category-body">
+              <div class="option option-details">
+                <label class="field-label" for="renderer">Renderer override</label>
+                <select id="renderer" aria-describedby="renderer-help">
+                  <option value="">Game default</option>
+                  <option value="dx11">DirectX 11 (-dx11)</option>
+                  <option value="dx12">DirectX 12 (-dx12)</option>
+                  <option value="vulkan">Vulkan (-vulkan)</option>
+                </select>
+                <small id="renderer-help">Use this to recover from renderer issues in games that accept these arguments. The game must include the selected renderer.</small>
+              </div>
+              <div class="option option-details" data-keywords="VRAM DXVK_CONFIG dxgi.maxDeviceMemory dxgi.maxSharedMemory">
+                <div class="dimensions">
+                  <label class="field-label">Reported dedicated memory (MiB)<input type="text" inputmode="numeric" id="deviceMemory" autocomplete="off" aria-describedby="dxgi-memory-help"></label>
+                  <label class="field-label">Reported shared memory (MiB)<input type="text" inputmode="numeric" id="sharedMemory" autocomplete="off" aria-describedby="dxgi-memory-help"></label>
+                </div>
+                <small id="dxgi-memory-help">Lower the memory amounts DXVK reports through DXGI. This can help troubleshoot memory-related slowdown. The GPU’s allocation budget stays the same. Leave either field blank to use its default.</small>
+              </div>
               <label class="option">
                 <span><strong>Save a Proton debug log</strong><small>Record what happens when a Windows game starts. If it fails to open or crashes, look for <code>steam-&lt;appid&gt;.log</code> in your home folder, where <code>&lt;appid&gt;</code> is the game’s Steam ID.</small><small><code>PROTON_LOG=1</code></small></span>
                 <input type="checkbox" id="protonLog">

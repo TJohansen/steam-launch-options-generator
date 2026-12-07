@@ -24,6 +24,7 @@ const environmentOptions = {
   AMD_VULKAN_ICD: 'Selects RADV or AMDVLK through AMDVLK’s driver-switching mechanism, when present.',
   DXVK_FRAME_RATE: 'Sets a frame cap on older DXVK builds. Newer upstream uses dxvk.maxFrameRate via DXVK_CONFIG.',
   DXVK_CONFIG: 'Sets DXVK configuration options for this launch.',
+  DRI_PRIME: 'Selects a GPU for Mesa OpenGL and Vulkan. Use a non-default GPU index, a PCI address, or a vendor and device ID.',
   RADV_DEBUG: 'Sets Mesa RADV debugging and troubleshooting options.',
   RADV_PERFTEST: 'Sets experimental Mesa RADV performance options. Available values depend on the Mesa version.',
   __GL_SHADER_DISK_CACHE_PATH: 'Sets a custom directory for NVIDIA’s on-disk shader cache. The path needs to be writable and visible to the game.',
@@ -39,7 +40,9 @@ const environmentOptions = {
   LD_PRELOAD: 'Asks Linux to load the listed libraries before the program starts.',
   LOW_LATENCY_LAYER: 'Enables the installed Korthos Vulkan layer so supported games can use its low-latency features.',
   MANGOHUD: 'Asks the installed MangoHud Vulkan layer to display performance statistics.',
+  PULSE_LATENCY_MSEC: 'Sets the PulseAudio playback buffer target in milliseconds. A larger buffer may reduce crackling and increase audio delay.',
   PROTON_LOG_DIR: 'Changes where Proton saves its debug log.',
+  VKD3D_SHADER_OVERRIDE: 'Points vkd3d-proton to a directory of replacement SPIR-V shaders. Matching files replace shaders by hash.',
   WINEDLLOVERRIDES: 'Changes which Windows libraries Wine loads. The letters n and b mean native Windows and Wine built-in, in the order listed.',
 };
 
@@ -67,6 +70,7 @@ export const gamescopeFlags = flags([
   ['-r --nested-refresh', 'Sets the refresh rate Gamescope presents to the game.', true],
   ['-o --nested-unfocused-refresh', 'Sets the refresh rate when the Gamescope window is out of focus.', true],
   ['-F --filter', 'Chooses the filter used to resize the game image, such as FSR or nearest neighbor.', true],
+  ['--sharpness --fsr-sharpness', 'Sets Gamescope upscaler sharpness as a whole number from 0 (sharpest) to 20 (softest).', true],
   ['-S --scaler', 'Chooses how the image fits the output, such as integer scaling or stretching.', true],
   ['--framerate-limit', 'Sets a Gamescope frame cap based on the display refresh rate. Gamescope may round the requested cap down.', true],
   ['-f --fullscreen', 'Opens the Gamescope window in fullscreen.'],
@@ -85,6 +89,8 @@ export const gameFlags = flags([
   ['-dx11 -d3d11', 'Requests the DirectX 11 renderer if the game supports this flag.'],
   ['-dx12 -d3d12', 'Requests the DirectX 12 renderer if the game supports this flag.'],
   ['-launcher-skip', 'Appears to request skipping the launcher. Support in Gray Zone Warfare is unverified.'],
+  ['--launcher-skip', 'Skips REDlauncher in games that support this argument, such as Cyberpunk 2077.'],
+  ['-skipStartScreen', 'Skips the in-game start screen in Cyberpunk 2077.'],
   ['-intro-skip', 'Appears to request skipping the intro. Support in Gray Zone Warfare is unverified.'],
   ['/WineDetectionEnabled:False', 'Appears to disable Wine detection in Crimson Desert. Support and its effect on graphics features are unverified.'],
   ['-vulkan', 'Requests the Vulkan renderer if the game supports this flag.'],
@@ -130,8 +136,19 @@ export function describeEnvironment(name, value) {
     }
     case 'DXVK_CONFIG': {
       const cap = /(?:^|;)\s*(?:dxvk|dxgi)\.maxFrameRate\s*=\s*([1-9][0-9]*)\s*(?:;|$)/.exec(value);
-      return cap ? `Sets the DXVK frame cap to ${cap[1]} FPS on supported builds.` : environmentOptions.DXVK_CONFIG;
+      const descriptions = cap ? [`Sets the DXVK frame cap to ${cap[1]} FPS on supported builds.`] : [];
+      for (const [, setting, amount] of value.matchAll(/(?:^|;)\s*dxgi\.max(Device|Shared)Memory\s*=\s*(\d+)\s*(?=;|$)/g)) {
+        const memory = setting === 'Device' ? 'dedicated' : 'shared';
+        descriptions.push(amount === '0'
+          ? `Uses the default reported ${memory} memory.`
+          : `Limits the reported ${memory} memory to ${amount} MiB. This changes what the game sees through DXGI.`);
+      }
+      return descriptions.join(' ') || environmentOptions.DXVK_CONFIG;
     }
+    case 'DRI_PRIME':
+      return value.endsWith('!')
+        ? environmentOptions.DRI_PRIME + ' The trailing ! exposes only the selected GPU to Vulkan.'
+        : environmentOptions.DRI_PRIME;
     case 'RADV_DEBUG':
       if (values.includes('nohiz')) return 'Disables hierarchical depth optimization in Mesa RADV. It can help diagnose rendering artifacts and may reduce performance.';
       return environmentOptions.RADV_DEBUG;

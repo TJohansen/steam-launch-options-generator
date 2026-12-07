@@ -11,6 +11,7 @@ const { performance, gamemode, fsr, mlfg, indicator, manual, placement,
   noDxr, noMicromaps, rdna3Mlfg, protonWayland, forceHdr, legacyDxvkHdr,
   mangohud, fpsLimiter, fpsCap, gamescope, gameWidth, gameHeight, outputWidth, outputHeight,
   gamescopeFullscreen, gamescopeGrabCursor, gamescopeHdr, protonLog, disableLsfg,
+  pulseLatency, deviceMemory, sharedMemory, renderer,
   dxvkCompiler, protonSdl, noNtsync, noFsync, noUploadHvv, dlssUpgrade, disableXalia, disableRadvHiz, mesaAntiLag } = form.elements;
 const profileOptions = [
   { options: [disableRadvHiz, mesaAntiLag], getCompatibility: getAmdGraphicsCompatibility },
@@ -103,7 +104,7 @@ function render() {
   document.querySelector('#fps-settings').hidden = !fpsLimiter.value;
   fpsCap.disabled = !fpsLimiter.value || (fpsLimiter.value === 'mangohud' && (!mangohud.checked || gamescope.checked));
   if (fpsLimiter.value === 'mangohud' && fpsCap.disabled) {
-    warnings.push('For a MangoHud FPS cap, enable MangoHud and turn off Gamescope. You can also choose DXVK for compatible games.');
+    warnings.push('For a MangoHud FPS cap, enable MangoHud and turn off Gamescope. You can also choose DXVK or vkd3d-proton for compatible games.');
   }
   if (gamescope.checked && gamescopeHdr.checked && enabled.protonWayland) {
     warnings.push('For Gamescope HDR, turn off native Wine Wayland to use Gamescope’s XWayland HDR path.');
@@ -123,6 +124,10 @@ function render() {
     mangohud: mangohud.checked,
     fpsLimiter: fpsLimiter.value,
     fpsCap: fpsCap.value,
+    pulseLatency: pulseLatency.value,
+    deviceMemory: deviceMemory.value,
+    sharedMemory: sharedMemory.value,
+    renderer: renderer.value,
     gamescope: gamescope.checked ? {
       gameWidth: gameWidth.value,
       gameHeight: gameHeight.value,

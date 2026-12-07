@@ -9,6 +9,7 @@ export function generateLaunchString({
   sdlVideo = '', dotaPulse = false, noDxr = false, noMicromaps = false,
   dxvkCompiler = false, protonSdl = false, noNtsync = false, noFsync = false, noUploadHvv = false,
   dlssUpgrade = false, disableXalia = false, disableRadvHiz = false, mesaAntiLag = false,
+  pulseLatency = '', deviceMemory = '', sharedMemory = '', renderer = '',
   manual = '', placement = 'before',
 } = {}) {
   if (manual.includes('%command%')) {
@@ -21,10 +22,30 @@ export function generateLaunchString({
   }
 
   const useDxvkCap = fpsLimiter === 'dxvk';
+  const useVkd3dCap = fpsLimiter === 'vkd3d';
   const useMangoCap = fpsLimiter === 'mangohud' && mangohud && !gamescope;
-  const cap = useDxvkCap || useMangoCap ? String(fpsCap).trim() : '';
+  const cap = useDxvkCap || useVkd3dCap || useMangoCap ? String(fpsCap).trim() : '';
   if (cap && !isPositiveInteger(cap)) {
     return { command: '', error: 'Enter a positive whole number for the FPS cap, or leave it blank.' };
+  }
+
+  const audioBuffer = String(pulseLatency).trim();
+  if (audioBuffer && !isPositiveInteger(audioBuffer)) {
+    return { command: '', error: 'Enter a positive whole number for the PulseAudio buffer, or leave it blank.' };
+  }
+
+  const dxvkSettings = [];
+  if (cap && useDxvkCap) dxvkSettings.push(`dxvk.maxFrameRate = ${cap}`);
+  for (const [value, setting, label] of [
+    [deviceMemory, 'dxgi.maxDeviceMemory', 'reported dedicated memory'],
+    [sharedMemory, 'dxgi.maxSharedMemory', 'reported shared memory'],
+  ]) {
+    const memory = String(value).trim();
+    if (!memory) continue;
+    if (!isPositiveInteger(memory)) {
+      return { command: '', error: `Enter a positive whole number for ${label}, or leave it blank.` };
+    }
+    dxvkSettings.push(`${setting} = ${memory}`);
   }
 
   const gamescopeArgs = [];
@@ -58,7 +79,10 @@ export function generateLaunchString({
     protonWayland && 'PROTON_ENABLE_WAYLAND=1',
     protonWayland && forceHdr && !gamescope && 'PROTON_FORCE_HDR=1',
     legacyDxvkHdr && 'DXVK_HDR=1',
-    cap && (useDxvkCap ? `DXVK_CONFIG="dxvk.maxFrameRate = ${cap}"` : `MANGOHUD_CONFIG=fps_limit=${cap},fps_limit_method=early`),
+    dxvkSettings.length && `DXVK_CONFIG="${dxvkSettings.join('; ')}"`,
+    cap && useVkd3dCap && `VKD3D_FRAME_RATE=${cap}`,
+    cap && useMangoCap && `MANGOHUD_CONFIG=fps_limit=${cap},fps_limit_method=early`,
+    audioBuffer && `PULSE_LATENCY_MSEC=${audioBuffer}`,
     disableRadvHiz && 'RADV_DEBUG=nohiz',
     mesaAntiLag && 'ENABLE_LAYER_MESA_ANTI_LAG=1',
     protonLog && 'PROTON_LOG=1',
@@ -76,6 +100,7 @@ export function generateLaunchString({
     gamemode ? 'gamemoderun' : performance && 'game-performance',
     mangohud && !gamescope && 'mangohud',
     '%command%',
+    ['dx11', 'dx12', 'vulkan'].includes(renderer) && `-${renderer}`,
     dotaPulse && '-sdlaudiodriver pulse',
     placement === 'after' && flags,
   ];

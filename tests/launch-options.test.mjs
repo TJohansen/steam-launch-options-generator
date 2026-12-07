@@ -116,3 +116,48 @@ test('the decoder distinguishes the vkd3d-proton D3D12 limit from uncapping', ()
   assert.match(unknown.parts[0].description, /positive value sets the cap in FPS/);
   assert.doesNotMatch(unknown.parts[0].description, /example FPS/);
 });
+
+test('the generator combines DXGI memory settings with the selected frame limiter', () => {
+  const options = { fpsCap: '60', deviceMemory: ' 8192 ', sharedMemory: '1024', pulseLatency: '90', renderer: 'dx12', gamemode: true };
+  const dxvk = generateLaunchString({ ...options, fpsLimiter: 'dxvk' });
+  assert.deepEqual(dxvk, {
+    command: 'DXVK_CONFIG="dxvk.maxFrameRate = 60; dxgi.maxDeviceMemory = 8192; dxgi.maxSharedMemory = 1024" PULSE_LATENCY_MSEC=90 gamemoderun %command% -dx12',
+    error: '',
+  });
+  const vkd3d = generateLaunchString({ ...options, fpsLimiter: 'vkd3d', mangohud: true });
+  assert.deepEqual(vkd3d, {
+    command: 'DXVK_CONFIG="dxgi.maxDeviceMemory = 8192; dxgi.maxSharedMemory = 1024" VKD3D_FRAME_RATE=60 PULSE_LATENCY_MSEC=90 gamemoderun mangohud %command% -dx12',
+    error: '',
+  });
+  const { parts, warning } = decodeLaunchString(dxvk.command);
+  assert.equal(warning, '');
+  assert.match(parts[0].description, /60 FPS.*reported dedicated memory to 8192 MiB.*reported shared memory to 1024 MiB/);
+  assert.match(parts[1].description, /PulseAudio playback buffer/);
+});
+
+test('the generator rejects invalid troubleshooting inputs', () => {
+  for (const options of [
+    { fpsLimiter: 'vkd3d', fpsCap: '0' },
+    { pulseLatency: '-5' },
+    { deviceMemory: '2048; malformed' },
+    { sharedMemory: '1.5' },
+  ]) {
+    const result = generateLaunchString(options);
+    assert.equal(result.command, '');
+    assert.match(result.error, /positive whole number/);
+  }
+  assert.equal(generateLaunchString({ renderer: 'unsupported' }).command, '%command%');
+});
+
+test('the decoder explains launcher skips, Mesa GPU selection, and graphics options', () => {
+  const command = 'DRI_PRIME=1002:7550! VKD3D_SHADER_OVERRIDE="/example shaders" gamescope --sharpness 2 --fsr-sharpness=4 -- %command% --launcher-skip -skipStartScreen';
+  const { parts, warning } = decodeLaunchString(command);
+  assert.equal(warning, '');
+  assert.match(parts[0].description, /only the selected GPU to Vulkan/);
+  assert.match(parts[1].description, /replacement SPIR-V shaders/);
+  assert.equal(parts[3].text, '--sharpness 2');
+  assert.match(parts[3].description, /upscaler sharpness/);
+  assert.match(parts[4].description, /upscaler sharpness/);
+  assert.match(parts.at(-2).description, /Skips REDlauncher/);
+  assert.match(parts.at(-1).description, /Skips the in-game start screen/);
+});
