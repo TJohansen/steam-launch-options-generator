@@ -1,23 +1,62 @@
-# Steam launch options generator
+<p align="center">
+  <img src="./logo.png" width="144" height="144" alt="Steam Launch Options Generator logo">
+</p>
 
-A static web app for building and understanding Steam launch strings on Linux.
+<h1 align="center">Steam Launch Options Generator</h1>
 
-Run `python3 -m http.server 8000 --bind 127.0.0.1` from this directory, then open `http://localhost:8000`. Use HTTPS when hosting remotely to enable the browser clipboard API.
+<p align="center">Build and decode Steam launch options for Linux, right in your browser.</p>
 
-The preview starts with Steam’s `%command%` placeholder. FSR switches are opt-in and depend on the selected Proton build, driver, and game. Manual flags can go before the launcher as environment variables or after the Steam placeholder as game arguments. Quoting inside the field is preserved.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#generator">Generator</a> ·
+  <a href="#decoder">Decoder</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-Open **Decoder** and paste a launch string to see what each part does. The decoder groups quoted values and known flag arguments, and explains common Proton, Gamescope, MangoHud, and game options. It reads the pasted text locally. Shell expansions and inline shell scripts are shown as text.
+## Quick start
 
-The form and copyable preview draw on [SteamCommandGen](https://github.com/N3ruk/SteamCommandGen) and [Gamescope GUI](https://github.com/sidewalksndskeletons/gamescope-gui). Option names follow the [Proton-CachyOS documentation](https://github.com/CachyOS/proton-cachyos).
+Run this Python 3 command from the repository directory.
 
-The system profile starts blank. Search matches option names and flags without changing the launch string. The profile marks Proton, HDR, and FSR options outside documented build or hardware support. Choose a matching profile or opt in to unverified options. Use the build documentation to check support in the Proton version you installed.
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-Gamescope can set the resolution the game sees, scale it to a separate output resolution, and set fullscreen, mouse capture, or HDR. Install Gamescope before using its options. If you enable the MangoHud overlay with Gamescope, install MangoApp and use the game's FPS limiter for a cap. Outside Gamescope, the app can set a MangoHud cap directly. GameMode and game-performance can each run inside Gamescope, with one performance wrapper selectable at a time. [Gamescope options](https://github.com/ValveSoftware/gamescope#options) · [MangoHud with Gamescope](https://github.com/flightlessmango/MangoHud#gamescope)
+Open <http://localhost:8000>. If you host the app remotely, use HTTPS to enable the browser clipboard API.
 
-For a game that fails to start under Proton, enable the debug log and look in your home folder for `steam-<appid>.log`. If you have installed the lsfg-vk frame generation layer, you can turn it off for a single game to see whether it affects startup. [Proton runtime options](https://github.com/ValveSoftware/Proton#runtime-config-options) · [lsfg-vk environment variables](https://lsfg-vk.dev/docs/configuration/environment-variables/)
+## Generator
 
-See the [Steam top 20 flag review](STEAM-FLAG-RESEARCH.md) for the game reports and technical references behind the troubleshooting options.
+1. **Choose your system profile.** The profile starts blank. Select your hardware and Proton build to see which Proton, HDR, and FSR options fall outside documented support. Check the documentation for your installed build before opting into unverified options.
+2. **Find and select options.** Search by name or flag to narrow the list while keeping your current selections. FSR options are opt-in and depend on your Proton build, driver, and game.
+3. **Copy the launch string.** Paste it into **Steam → Library → game Properties → General → Launch Options**.
+
+The preview starts with `%command%`, which Steam replaces with the game’s launch command. Put manual environment variables before the launcher and game arguments after `%command%`. The generator preserves your quoting.
+
+### Gamescope and MangoHud
+
+- **Gamescope** can set separate game and output resolutions, enable fullscreen or HDR, and capture the mouse. Install Gamescope before enabling its options. You can run either GameMode or `game-performance` inside Gamescope. [Gamescope options](https://github.com/ValveSoftware/gamescope#options)
+- **MangoHud** can cap FPS directly outside Gamescope. To use the overlay with Gamescope, install MangoApp and use the game’s own FPS limiter for a cap. [MangoHud with Gamescope](https://github.com/flightlessmango/MangoHud#gamescope)
+
+## Decoder
+
+Open **Decoder** and paste a launch string, or select **Try an example**. This example includes a logging flag, a performance wrapper, and a game argument.
+
+```text
+PROTON_LOG=1 gamemoderun %command% -windowed
+```
+
+The breakdown explains common Proton, Gamescope, MangoHud, and game options. It groups quoted values and known flag arguments. Your input stays in the browser, where shell expansions and inline scripts are displayed as text.
+
+## Troubleshooting
+
+- **A game fails to start under Proton.** Enable the Proton debug log, then look in your home folder for `steam-<appid>.log`. [Proton runtime options](https://github.com/ValveSoftware/Proton#runtime-config-options)
+- **You use lsfg-vk and suspect frame generation.** Turn it off for that game and try launching again. [lsfg-vk environment variables](https://lsfg-vk.dev/docs/configuration/environment-variables/)
+
+For game reports and technical references behind these options, see the [Steam top 20 flag review](./STEAM-FLAG-RESEARCH.md).
 
 ## GitHub Pages
 
-The Pages workflow deploys the browser assets on pushes to `main` after GitHub Pages is set to **GitHub Actions** in the repository settings. The workflow copies the listed app files into its deployment artifact. See [repository instructions](AGENTS.md) for publishing guidance.
+Set **Settings → Pages → Source** to **GitHub Actions**. The Pages workflow packages the listed browser assets and deploys the site on pushes to `main`. [Pages workflow](./.github/workflows/pages.yml) · [Repository publishing guidance](./AGENTS.md)
+
+## Credits
+
+The form and copyable preview draw on [SteamCommandGen](https://github.com/N3ruk/SteamCommandGen) and [Gamescope GUI](https://github.com/sidewalksndskeletons/gamescope-gui). Option names follow the [Proton-CachyOS documentation](https://github.com/CachyOS/proton-cachyos).
