@@ -1,18 +1,23 @@
 import { generations, getAmdGraphicsCompatibility, getDisplayCompatibility, getDlssCompatibility, getFsrCompatibility, getProtonDocs } from './profile.mjs';
 import { generateLaunchString } from './generator.mjs';
+import { decodeLaunchString } from './decoder.mjs';
 
 const form = document.querySelector('#options');
 const preview = document.querySelector('#command');
 const copy = document.querySelector('#copy');
 const warning = document.querySelector('#warning');
 const status = document.querySelector('#copy-status');
-const { performance, gamemode, fsr, mlfg, indicator, manual, placement,
-  distro, vendor, generation, proton, search, override, sdlVideo, dotaPulse,
+const profileStatus = document.querySelector('#profile-status');
+const clearProfile = document.querySelector('#clear-profile');
+const profileStorageKey = 'steam-launch-options-generator:system-profile';
+const { performance, gamemode, fsr, mlfg, indicator, manual, manualAfter, placement,
+  distro, vendor, generation, proton, rememberProfile, search, override, sdlVideo, dotaPulse,
   noDxr, noMicromaps, rdna3Mlfg, protonWayland, forceHdr, legacyDxvkHdr,
   mangohud, fpsLimiter, fpsCap, gamescope, gameWidth, gameHeight, outputWidth, outputHeight,
   gamescopeFullscreen, gamescopeGrabCursor, gamescopeHdr, protonLog, disableLsfg,
   pulseLatency, deviceMemory, sharedMemory, renderer,
   dxvkCompiler, protonSdl, noNtsync, noFsync, noUploadHvv, dlssUpgrade, disableXalia, disableRadvHiz, mesaAntiLag } = form.elements;
+const profileFields = [distro, vendor, proton, generation];
 const profileOptions = [
   { options: [disableRadvHiz, mesaAntiLag], getCompatibility: getAmdGraphicsCompatibility },
   { options: [dlssUpgrade], getCompatibility: getDlssCompatibility },
@@ -20,11 +25,18 @@ const profileOptions = [
   { options: [protonWayland, forceHdr, legacyDxvkHdr, protonSdl, disableXalia], getCompatibility: getDisplayCompatibility },
 ];
 const requiresOption = { rdna3Mlfg: mlfg, forceHdr: protonWayland };
+
+function symptomTerms(text) {
+  return (text.toLowerCase().replaceAll('’', "'").match(/[a-z0-9']+/g) ?? [])
+    .filter(term => !/^(a|an|the|i|my|game|is|are|in|on|with|when|while|after|enabling|turning)$/.test(term));
+}
+
 const groups = [...document.querySelectorAll('[data-group]')].map(group => ({
   group,
   rows: [...group.querySelectorAll('.option, [data-search-row]')].map(row => ({
     row,
     keywords: `${row.textContent} ${row.dataset.keywords ?? ''}`.toLowerCase(),
+    symptoms: (row.dataset.symptoms ?? '').split('|').filter(Boolean).map(symptomTerms),
   })),
 }));
 let openBeforeSearch = null;
@@ -36,16 +48,64 @@ function setGenerations() {
   generation.disabled = !vendor.value;
 }
 
+function getSystemProfile() {
+  return Object.fromEntries(profileFields.map(field => [field.id, field.value]));
+}
+
+function applySystemProfile(profile) {
+  for (const field of profileFields) {
+    if (field === generation) setGenerations();
+    const value = profile?.[field.id];
+    field.value = [...field.options].some(option => option.value === value) ? value : '';
+  }
+}
+
+function loadSystemProfile() {
+  try {
+    const saved = localStorage.getItem(profileStorageKey);
+    if (saved === null) return null;
+    const record = JSON.parse(saved);
+    if (record?.remember === true && record.profile && typeof record.profile === 'object' && !Array.isArray(record.profile)) {
+      return record.profile;
+    }
+    // Profiles saved by the previous version were saved without opt-in.
+    localStorage.removeItem(profileStorageKey);
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function saveSystemProfile() {
+  try {
+    if (rememberProfile.checked) {
+      localStorage.setItem(profileStorageKey, JSON.stringify({ remember: true, profile: getSystemProfile() }));
+      profileStatus.textContent = '';
+    } else {
+      localStorage.removeItem(profileStorageKey);
+      profileStatus.textContent = 'Saved profile removed.';
+    }
+  } catch {
+    profileStatus.textContent = rememberProfile.checked
+      ? 'Browser storage is unavailable. Your profile applies to this page only.'
+      : 'Browser storage is unavailable. The saved profile could not be removed.';
+  }
+}
+
 function filterOptions() {
   const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const symptoms = symptomTerms(search.value);
   const searching = terms.length > 0;
   if (searching && !openBeforeSearch) {
     openBeforeSearch = new Set(groups.filter(({ group }) => group.open).map(({ group }) => group));
   }
 
   for (const { group, rows } of groups) {
-    for (const { row, keywords } of rows) {
-      row.hidden = !terms.every(term => keywords.includes(term));
+    for (const { row, keywords, symptoms: phrases } of rows) {
+      const matchesKeyword = terms.every(term => keywords.includes(term));
+      const matchesSymptom = symptoms.length > 0
+        && phrases.some(phrase => symptoms.every(term => phrase.includes(term)));
+      row.hidden = !matchesKeyword && !matchesSymptom;
     }
     group.hidden = rows.every(({ row }) => row.hidden);
     if (searching) group.open = !group.hidden;
@@ -57,7 +117,8 @@ function filterOptions() {
 }
 
 function render() {
-  const profile = { vendor: vendor.value, generation: generation.value, proton: proton.value };
+  const profile = getSystemProfile();
+  clearProfile.disabled = !rememberProfile.checked && !Object.values(profile).some(Boolean);
   const docs = document.querySelector('#proton-docs');
   const docsUrl = getProtonDocs(profile.proton);
   docs.hidden = !docsUrl;
@@ -148,15 +209,21 @@ function render() {
     noDxr: noDxr.checked,
     noMicromaps: noMicromaps.checked,
     manual: manual.value,
+    manualAfter: manualAfter.value,
     placement: placement.value,
   });
 
   preview.value = result.command;
-  warning.textContent = [result.error, ...warnings].filter(Boolean).join(' ');
+  const commandWarning = result.command && (manual.value.trim() || (placement.value === 'both' && manualAfter.value.trim()))
+    ? decodeLaunchString(result.command).warning : '';
+  warning.textContent = [result.error, commandWarning, ...warnings].filter(Boolean).join(' ');
   warning.hidden = !warning.textContent;
   copy.disabled = Boolean(result.error);
   status.textContent = '';
-  manual.placeholder = { before: 'e.g. MANGOHUD=1', after: 'e.g. -windowed' }[placement.value] ?? '';
+  document.querySelector('#manual-after-settings').hidden = placement.value !== 'both';
+  manualAfter.disabled = placement.value !== 'both';
+  manual.labels[0].textContent = placement.value === 'both' ? 'Flags before the launcher' : 'Flags';
+  manual.placeholder = placement.value === 'after' ? 'e.g. -windowed' : 'e.g. MANGOHUD=1';
   manual.setAttribute('aria-invalid', String(Boolean(result.error) && Boolean(placement.value || manual.value.includes('%command%'))));
   placement.setAttribute('aria-invalid', String(Boolean(manual.value.trim()) && !placement.value));
 }
@@ -167,18 +234,70 @@ form.addEventListener('input', ({ target }) => {
     return;
   }
   if (target === vendor) setGenerations();
+  if (target === rememberProfile || (rememberProfile.checked && profileFields.includes(target))) saveSystemProfile();
   if (target === performance && performance.checked) gamemode.checked = false;
   if (target === gamemode && gamemode.checked) performance.checked = false;
   render();
 });
 form.addEventListener('submit', (event) => event.preventDefault());
-document.querySelector('#reset').addEventListener('click', () => {
+function resetLaunchOptions() {
+  const profile = getSystemProfile();
+  const remember = rememberProfile.checked;
   form.reset();
+  rememberProfile.checked = remember;
+  applySystemProfile(profile);
   openBeforeSearch = null;
   for (const { group } of groups) group.open = false;
-  setGenerations();
   filterOptions();
+}
+
+document.querySelector('#reset').addEventListener('click', () => {
+  resetLaunchOptions();
   render();
+});
+
+export function canImportOption(field) {
+  const profileOption = profileOptions.find(({ options }) => options.includes(form.elements[field]));
+  return !profileOption || profileOption.getCompatibility(getSystemProfile(), field).available;
+}
+
+export function applyLaunchImport({ gamescope: importedGamescope, ...options }) {
+  resetLaunchOptions();
+  if (importedGamescope) {
+    const { fullscreen, grabCursor, hdr, ...dimensions } = importedGamescope;
+    Object.assign(options, dimensions, {
+      gamescope: true,
+      gamescopeFullscreen: Boolean(fullscreen),
+      gamescopeGrabCursor: Boolean(grabCursor),
+      gamescopeHdr: Boolean(hdr),
+    });
+  }
+  for (const [field, value] of Object.entries(options)) {
+    const control = form.elements[field];
+    if (control.type === 'checkbox') control.checked = value;
+    else control.value = value;
+    if (value) control.closest('details').open = true;
+  }
+  render();
+  preview.focus();
+}
+
+clearProfile.addEventListener('click', () => {
+  applySystemProfile(null);
+  if (rememberProfile.checked) {
+    rememberProfile.checked = false;
+    saveSystemProfile();
+  }
+  render();
+  distro.focus();
+});
+
+window.addEventListener('storage', event => {
+  if (rememberProfile.checked && event.key === profileStorageKey && event.newValue === null) {
+    rememberProfile.checked = false;
+    profileStatus.textContent = 'Saved profile removed.';
+    render();
+  }
 });
 
 copy.addEventListener('click', async () => {
@@ -194,6 +313,8 @@ copy.addEventListener('click', async () => {
   }
 });
 
-setGenerations();
+const savedProfile = loadSystemProfile();
+rememberProfile.checked = savedProfile !== null;
+applySystemProfile(savedProfile);
 filterOptions();
 render();

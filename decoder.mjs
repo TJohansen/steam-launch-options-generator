@@ -3,6 +3,42 @@ import { describeEnvironment, gameFlags, gamescopeFlags, launchers } from './dec
 const operator = /(?:[0-9]*(?:>>?|<)(?:&(?:[0-9]+|-))?|&&|\|\||[;&|()])/y;
 const assignment = /^([A-Za-z_][A-Za-z0-9_]*)=/;
 const optionStart = /^[+-]/;
+const positiveInteger = /^0*[1-9]\d*$/;
+const renderers = new Map([
+  ['-dx11', 'DirectX 11'], ['-d3d11', 'DirectX 11'],
+  ['-dx12', 'DirectX 12'], ['-d3d12', 'DirectX 12'],
+  ['-vulkan', 'Vulkan'],
+]);
+
+function launchConflictWarnings(settings, duplicates, rendererFlags, gamescopeCap, gameCap, usesMangoHud) {
+  const warnings = [...duplicates].map(name =>
+    `${name} is assigned more than once. Keep one assignment so a later value does not override it.`);
+  if (rendererFlags.size > 1) {
+    warnings.push(`Conflicting renderer overrides: ${[...rendererFlags.values()].join(', ')}. Keep one renderer override.`);
+  }
+
+  const dxvkConfig = settings.get('DXVK_CONFIG') ?? '';
+  const dxvkRates = new Map([...dxvkConfig.matchAll(/(?:^|;)\s*(dxvk|dxgi)\.maxFrameRate\s*=\s*(-?\d+)\s*(?=;|$)/g)]
+    .map(([, prefix, rate]) => [prefix, rate]));
+  const dxvkPrefix = dxvkRates.has('dxvk') ? 'dxvk' : 'dxgi';
+  const dxvkLimiter = positiveInteger.test(dxvkRates.get(dxvkPrefix))
+    ? `DXVK_CONFIG (${dxvkPrefix}.maxFrameRate)`
+    : positiveInteger.test(settings.get('DXVK_FRAME_RATE')) && 'DXVK_FRAME_RATE';
+  const mangoConfig = settings.get('MANGOHUD_CONFIG') ?? '';
+  const limiters = [
+    dxvkLimiter,
+    positiveInteger.test(settings.get('VKD3D_FRAME_RATE')) && 'VKD3D_FRAME_RATE',
+    (usesMangoHud || settings.get('MANGOHUD') === '1')
+      && /(?:^|,)\s*fps_limit\s*=\s*0*[1-9]\d*\s*(?=,|$)/.test(mangoConfig) && 'MANGOHUD_CONFIG (fps_limit)',
+    gamescopeCap && 'Gamescope --framerate-limit',
+    gameCap && '+fps_max',
+  ].filter(Boolean);
+
+  if (limiters.length > 1) {
+    warnings.push(`Multiple FPS limiters are active: ${limiters.join(', ')}. Keep the limiter you want to use.`);
+  }
+  return warnings;
+}
 
 function readWord(source, start) {
   let index = start;
@@ -48,7 +84,7 @@ function readWord(source, start) {
     : { index, value };
 }
 
-function tokenize(source) {
+export function tokenize(source) {
   const tokens = [];
   let index = 0;
   while (index < source.length) {
@@ -124,6 +160,21 @@ export function decodeLaunchString(source) {
   }
   let misplacedSetting = false;
   const add = (text, description) => parts.push({ text, description });
+  const settings = new Map();
+  const duplicates = new Set();
+  const rendererFlags = new Map();
+  let gamescopeCap = false;
+  let gameCap = false;
+  let usesMangoHud = false;
+  function finishCommand() {
+    warnings.push(...launchConflictWarnings(settings, duplicates, rendererFlags, gamescopeCap, gameCap, usesMangoHud));
+    settings.clear();
+    duplicates.clear();
+    rendererFlags.clear();
+    gamescopeCap = false;
+    gameCap = false;
+    usesMangoHud = false;
+  }
   let context = 'prefix';
   let nextIsRedirectTarget = false;
   for (let index = 0; index < tokens.length; index++) {
@@ -143,7 +194,10 @@ export function decodeLaunchString(source) {
       const description = operatorDescriptions.get(text);
       add(text, description ?? 'Changes where the command reads its input or sends its output.');
       nextIsRedirectTarget = !description && !/&[0-9-]+$/.test(text);
-      if (description) context = 'prefix';
+      if (description) {
+        finishCommand();
+        context = 'prefix';
+      }
       continue;
     }
     if (nextIsRedirectTarget) {
@@ -166,7 +220,11 @@ export function decodeLaunchString(source) {
 
     const setting = assignment.exec(text);
     if (setting && (context === 'prefix' || context === 'env')) {
-      add(text, describeEnvironment(setting[1], value.slice(setting[0].length)));
+      const [prefix, name] = setting;
+      const settingValue = value.slice(prefix.length);
+      if (settings.has(name)) duplicates.add(name);
+      settings.set(name, settingValue);
+      add(text, describeEnvironment(name, settingValue));
       continue;
     }
     if (context === 'shell' && /^-[cil]*c[cil]*$/.test(value) && next?.kind === 'word') {
@@ -183,6 +241,12 @@ export function decodeLaunchString(source) {
       const catalog = context === 'gamescope' ? gamescopeFlags : gameFlags;
       const flag = ['gamescope', 'game', 'prefix'].includes(context) && readFlag(tokens[index], next, catalog);
       if (flag) {
+        const [name, inlineValue] = value.split('=', 2);
+        const argument = inlineValue ?? (flag.consume ? next.value : '');
+        if (context === 'game' && renderers.has(name)) rendererFlags.set(renderers.get(name), name);
+        if (context === 'game' && name === '+fps_max') gameCap = positiveInteger.test(argument);
+        if (context === 'gamescope' && name === '--framerate-limit') gamescopeCap = positiveInteger.test(argument);
+        if (context === 'gamescope' && name === '--mangoapp') usesMangoHud = true;
         add(flag.text, flag.description);
         index += flag.consume;
       } else {
@@ -196,6 +260,7 @@ export function decodeLaunchString(source) {
     const program = value.split('/').at(-1);
     if (['prefix', 'wrapper', 'env', 'gamescope'].includes(context) && launchers.has(program)) {
       add(text, launchers.get(program));
+      if (program === 'mangohud') usesMangoHud = true;
       if (program === 'bash' || program === 'sh') context = 'shell';
       else if (program === 'gamescope' || program === 'env') context = program;
       else context = 'wrapper';
@@ -211,6 +276,7 @@ export function decodeLaunchString(source) {
       add(text, 'Passed as an argument. Its meaning depends on the game or program receiving it.');
     }
   }
+  finishCommand();
   if (misplacedSetting) {
     warnings.push('An environment setting appears after %command%. Move it before the launcher if it should configure the game’s environment.');
   }

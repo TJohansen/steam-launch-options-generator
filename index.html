@@ -26,7 +26,7 @@
     </nav>
 
     <div class="workspace" id="generator">
-      <form aria-label="Launch options" id="options">
+      <form aria-label="Launch options" id="options" autocomplete="off">
         <fieldset class="profile">
           <legend>System profile</legend>
           <div class="profile-grid">
@@ -65,13 +65,22 @@
             </label>
           </div>
           <small>The profile helps check which options suit your setup. For Windows games, look under Properties → Compatibility in Steam to check your Proton build.</small>
+          <label class="profile-remember">
+            <input id="rememberProfile" type="checkbox" aria-describedby="profile-storage-help">
+            Remember my profile on this device
+          </label>
+          <small id="profile-storage-help">Saves only your distro, GPU, and Proton choices in this browser. The app sends neither your profile nor your launch options to the site owner.</small>
+          <div class="actions">
+            <button id="clear-profile" type="button" disabled>Clear profile</button>
+          </div>
+          <small id="profile-status" class="guide" role="status"></small>
         </fieldset>
         <label class="override" id="override-row" hidden><input id="override" type="checkbox"> Allow options outside this profile’s documented support</label>
 
         <div class="search">
-          <label class="field-label" for="search">Search options</label>
-          <input id="search" type="search" placeholder="e.g. HDR, FPS cap, or Proton log" autocomplete="off" aria-controls="catalog">
-          <p id="search-result" class="hint" role="status" hidden>No options match your search.</p>
+          <label class="field-label" for="search">Search by symptom, option, or flag</label>
+          <input id="search" type="search" placeholder="e.g. audio crackles, uneven frame pacing, or HDR" autocomplete="off" aria-controls="catalog">
+          <p id="search-result" class="hint" role="status" hidden>No options match your search. Try a shorter symptom, an option name, or a flag.</p>
         </div>
 
         <div id="catalog">
@@ -99,7 +108,7 @@
                 </label>
                 <small class="guide" id="mango-gamescope-note" hidden>Gamescope uses MangoApp for the overlay. <a href="https://github.com/flightlessmango/MangoHud#gamescope">MangoApp setup</a></small>
               </div>
-              <div class="option option-details" data-keywords="FPS frame rate cap limiter DXVK_CONFIG dxvk.maxFrameRate MANGOHUD_CONFIG VKD3D_FRAME_RATE">
+              <div class="option option-details" data-keywords="FPS frame rate cap limiter DXVK_CONFIG dxvk.maxFrameRate MANGOHUD_CONFIG VKD3D_FRAME_RATE" data-symptoms="uneven inconsistent frame pacing|uneven inconsistent frame times frametimes|unstable fluctuating frame rate fps|choppy motion">
                 <label class="field-label" for="fpsLimiter">FPS limiter</label>
                 <select id="fpsLimiter" aria-describedby="fps-limiter-help">
                   <option value="">Off</option>
@@ -107,14 +116,14 @@
                   <option value="dxvk">DXVK</option>
                   <option value="vkd3d">DirectX 12 (vkd3d-proton)</option>
                 </select>
-                <small id="fps-limiter-help">Use one frame limiter at a time. MangoHud requires its overlay outside Gamescope. DXVK requires support for <code>dxvk.maxFrameRate</code> and can also cap DirectX 12 games that use DXVK for presentation. The vkd3d-proton limiter uses <code>VKD3D_FRAME_RATE</code>.</small>
+                <small id="fps-limiter-help">Try a cap if frame times are uneven. Use one limiter at a time. MangoHud requires its overlay outside Gamescope. DXVK requires support for <code>dxvk.maxFrameRate</code> and can also cap DirectX 12 games that use DXVK for presentation. For DirectX 12 through vkd3d-proton, use <code>VKD3D_FRAME_RATE</code>.</small>
                 <div class="option-settings" id="fps-settings" hidden>
                   <label class="field-label" for="fpsCap">FPS cap</label>
                   <input class="number-input" type="text" inputmode="numeric" id="fpsCap" placeholder="60" autocomplete="off" aria-describedby="fps-cap-help">
                   <small id="fps-cap-help">Enter a positive whole number. Frame generation may affect how many frames are displayed.</small>
                 </div>
               </div>
-              <label class="option">
+              <label class="option" data-symptoms="shader compilation stutter stuttering|stutters compiling shaders">
                 <span><strong>Show shader compilation</strong><small>Show when DXVK is preparing graphics shaders. This helps tell whether a slowdown is caused by shader compilation in a DirectX 9–11 game.</small><small><code>DXVK_HUD=compiler</code></small></span>
                 <input type="checkbox" id="dxvkCompiler">
               </label>
@@ -155,15 +164,15 @@
                 <span><strong>Native Wayland for Proton games</strong><small>Lets Windows games running through Proton talk directly to your Wayland desktop. The Steam Overlay may stop working or have limited functionality with this option, depending on your Proton build.</small><small><code>PROTON_ENABLE_WAYLAND=1</code></small><small id="protonWayland-note" class="guide"></small></span>
                 <input type="checkbox" id="protonWayland" aria-describedby="protonWayland-note">
               </label>
-              <label class="option" data-keywords="GE-Proton workaround">
+              <label class="option" data-keywords="GE-Proton workaround" data-symptoms="hdr unavailable disabled missing grayed greyed out">
                 <span><strong>Force HDR detection in GE-Proton</strong><small>Try this if the game’s HDR option is still greyed out on your HDR screen. It tells the game HDR is available even if your desktop reports otherwise.</small><small><code>PROTON_FORCE_HDR=1</code></small><small id="forceHdr-note" class="guide"></small></span>
                 <input type="checkbox" id="forceHdr" aria-describedby="forceHdr-note">
               </label>
-              <label class="option" data-keywords="NVIDIA 595 legacy HDR WSI">
+              <label class="option" data-keywords="NVIDIA 595 legacy HDR WSI" data-symptoms="hdr unavailable disabled missing grayed greyed out">
                 <span><strong>HDR on older NVIDIA drivers</strong><small>Ask DXVK to report HDR support to the game. Try this with Proton-CachyOS and NVIDIA drivers older than version 595.</small><small><code>DXVK_HDR=1</code></small><small id="legacyDxvkHdr-note" class="guide"></small></span>
                 <input type="checkbox" id="legacyDxvkHdr" aria-describedby="legacyDxvkHdr-note">
               </label>
-              <label class="option">
+              <label class="option" data-symptoms="controller joystick stick drift drifts|camera spins with controller">
                 <span><strong>Use SDL for controllers in Proton</strong><small>Switch to an alternative controller input method. Try it if a controller drifts or behaves incorrectly, as reported in Elden Ring.</small><small><code>PROTON_USE_SDL=1</code></small><small id="protonSdl-note" class="guide"></small></span>
                 <input type="checkbox" id="protonSdl" aria-describedby="protonSdl-note">
               </label>
@@ -171,7 +180,7 @@
                 <span><strong>Disable Xalia</strong><small>Turn off Proton’s optional controller-friendly interface for keyboard-and-mouse menus and launchers. Try this if it interferes with your controls.</small><small><code>PROTON_USE_XALIA=0</code></small><small id="disableXalia-note" class="guide"></small></span>
                 <input type="checkbox" id="disableXalia" aria-describedby="disableXalia-note">
               </label>
-              <label class="option" data-keywords="x11 wayland cursor mouse native linux counter-strike cs2 team fortress tf2">
+              <label class="option" data-keywords="x11 wayland cursor mouse native linux counter-strike cs2 team fortress tf2" data-symptoms="cursor mouse stuck|cursor mouse escapes leaves window">
                 <span><strong>SDL video backend</strong><small>Choose how a native Linux game opens its window. Try X11 if the cursor gets stuck in Counter-Strike 2, or Wayland if it escapes the window in Team Fortress 2.</small><small><code>SDL_VIDEODRIVER</code></small></span>
                 <select id="sdlVideo">
                   <option value="">Choose backend</option>
@@ -185,7 +194,7 @@
           <details class="option-category" data-group>
             <summary>Gamescope</summary>
             <div class="category-body">
-              <div class="option option-details" data-keywords="gamescope fullscreen game resolution output resolution -w -h -f cursor mouse --force-grab-cursor HDR --hdr-enabled">
+              <div class="option option-details" data-keywords="gamescope fullscreen game resolution output resolution -w -h -f cursor mouse --force-grab-cursor HDR --hdr-enabled" data-symptoms="cursor mouse escapes leaves window">
                 <label class="option-toggle">
                   <span><strong>Run the game in Gamescope</strong><small>Give the game its own window and display settings. Gamescope must be installed on your Linux system.</small></span>
                   <input type="checkbox" id="gamescope">
@@ -228,12 +237,12 @@
           <details class="option-category" data-group>
             <summary>Audio</summary>
             <div class="category-body">
-              <div class="option option-details">
+              <div class="option option-details" data-symptoms="audio sound crackles crackling pops popping">
                 <label class="field-label" for="pulseLatency">PulseAudio buffer (ms)</label>
                 <input class="number-input" type="text" inputmode="numeric" id="pulseLatency" autocomplete="off" aria-describedby="pulse-latency-help">
                 <small id="pulse-latency-help">Try a larger buffer for crackling in games using PulseAudio. It can increase audio delay. Leave blank to use the game’s default. <code>PULSE_LATENCY_MSEC</code></small>
               </div>
-              <label class="option">
+              <label class="option" data-symptoms="dota 2 audio sound cuts out dropouts">
                 <span><strong>PulseAudio backend for Dota 2</strong><small>Use PulseAudio for sound in the native Linux version of Dota 2. Try this if the audio cuts out.</small><small><code>-sdlaudiodriver pulse</code></small></span>
                 <input type="checkbox" id="dotaPulse">
               </label>
@@ -243,7 +252,7 @@
           <details class="option-category" data-group>
             <summary>Launch troubleshooting</summary>
             <div class="category-body">
-              <div class="option option-details">
+              <div class="option option-details" data-symptoms="crash crashes startup launch vulkan|won't launch vulkan|won't start vulkan">
                 <label class="field-label" for="renderer">Renderer override</label>
                 <select id="renderer" aria-describedby="renderer-help">
                   <option value="">Game default</option>
@@ -253,14 +262,14 @@
                 </select>
                 <small id="renderer-help">Use this to recover from renderer issues in games that accept these arguments. The game must include the selected renderer.</small>
               </div>
-              <div class="option option-details" data-keywords="VRAM DXVK_CONFIG dxgi.maxDeviceMemory dxgi.maxSharedMemory">
+              <div class="option option-details" data-keywords="VRAM DXVK_CONFIG dxgi.maxDeviceMemory dxgi.maxSharedMemory" data-symptoms="vram memory leak slowdown stutters stuttering|fps drops over time">
                 <div class="dimensions">
                   <label class="field-label">Reported dedicated memory (MiB)<input type="text" inputmode="numeric" id="deviceMemory" autocomplete="off" aria-describedby="dxgi-memory-help"></label>
                   <label class="field-label">Reported shared memory (MiB)<input type="text" inputmode="numeric" id="sharedMemory" autocomplete="off" aria-describedby="dxgi-memory-help"></label>
                 </div>
                 <small id="dxgi-memory-help">Lower the memory amounts DXVK reports through DXGI. This can help troubleshoot memory-related slowdown. The GPU’s allocation budget stays the same. Leave either field blank to use its default.</small>
               </div>
-              <label class="option">
+              <label class="option" data-symptoms="crash crashes startup|won't launch|won't start|does not launch|doesn't launch|black screen at startup">
                 <span><strong>Save a Proton debug log</strong><small>Record what happens when a Windows game starts. If it fails to open or crashes, look for <code>steam-&lt;appid&gt;.log</code> in your home folder, where <code>&lt;appid&gt;</code> is the game’s Steam ID.</small><small><code>PROTON_LOG=1</code></small></span>
                 <input type="checkbox" id="protonLog">
               </label>
@@ -272,7 +281,7 @@
                 <span><strong>Disable Proton FSync</strong><small>Turn off FSync when Proton is using it. Try it for freezes or crashes such as those reported in Red Dead Redemption 2. Test one sync change at a time.</small><small><code>PROTON_NO_FSYNC=1</code></small></span>
                 <input type="checkbox" id="noFsync">
               </label>
-              <label class="option" data-keywords="Enshrouded Lossless Scaling lsfg-vk">
+              <label class="option" data-keywords="Enshrouded Lossless Scaling lsfg-vk" data-symptoms="crash crashes startup launch lossless scaling frame generation">
                 <span><strong>Disable Lossless Scaling frame generation</strong><small>Turn off the third-party lsfg-vk layer for this game. Try this if a game stops launching or crashes with that layer installed.</small><small><code>DISABLE_LSFGVK=1</code></small></span>
                 <input type="checkbox" id="disableLsfg">
               </label>
@@ -282,7 +291,7 @@
           <details class="option-category" data-group>
             <summary>AMD graphics troubleshooting</summary>
             <div class="category-body">
-              <label class="option" data-keywords="Crimson Desert artifact black outlines RADV HiZ">
+              <label class="option" data-keywords="Crimson Desert artifact black outlines RADV HiZ" data-symptoms="black outlines cracks surfaces graphics rendering artifacts">
                 <span><strong>Disable hierarchical depth optimization (RADV)</strong><small>Try this for black outlines or cracks on surfaces, as reported in Crimson Desert. It can reduce performance. Turn it back off if the game fails to launch.</small><small><code>RADV_DEBUG=nohiz</code></small><small id="disableRadvHiz-note" class="guide"></small></span>
                 <input type="checkbox" id="disableRadvHiz" aria-describedby="disableRadvHiz-note">
               </label>
@@ -296,11 +305,11 @@
           <details class="option-category" data-group>
             <summary>DirectX 12 troubleshooting</summary>
             <div class="category-body">
-              <label class="option">
+              <label class="option" data-symptoms="crash crashes crashing freeze freezes ray tracing raytracing dxr">
                 <span><strong>Disable DirectX Raytracing</strong><small>Turns off DirectX ray tracing under Proton. Try it if Cyberpunk 2077 crashes or Phantom Blade Zero gets stuck preparing shaders.</small><small><code>VKD3D_CONFIG=nodxr</code></small></span>
                 <input type="checkbox" id="noDxr">
               </label>
-              <label class="option">
+              <label class="option" data-symptoms="crash crashes crashing freeze freezes ray tracing raytracing dxr|crash crashes path tracing">
                 <span><strong>Disable Vulkan opacity micromaps</strong><small>Turns off a ray-tracing feature used for objects like leaves and fences. Try it for Cyberpunk 2077 ray-tracing crashes before turning off ray tracing entirely.</small><small><code>VKD3D_DISABLE_EXTENSIONS</code></small></span>
                 <input type="checkbox" id="noMicromaps">
               </label>
@@ -318,9 +327,14 @@
                 <option value="">Select placement</option>
                 <option value="before">Before the launcher · environment variables</option>
                 <option value="after">After %command% · game arguments</option>
+                <option value="both">Both · environment settings and game arguments</option>
               </select>
               <label class="field-label" for="manual">Flags</label>
               <input type="text" id="manual" spellcheck="false" autocomplete="off" aria-describedby="manual-help">
+              <div class="option-settings" id="manual-after-settings" hidden>
+                <label class="field-label" for="manualAfter">Flags after %command%</label>
+                <input type="text" id="manualAfter" spellcheck="false" autocomplete="off" placeholder="e.g. -windowed" aria-describedby="manual-help">
+              </div>
               <small id="manual-help">Put settings like <code>MANGOHUD=1</code> before the launcher and game arguments like <code>-windowed</code> after <code>%command%</code>. Steam replaces that placeholder with the game’s launch command.</small>
             </div>
           </details>
@@ -334,7 +348,7 @@
         <p id="warning" class="warning" role="status" hidden></p>
         <div class="actions">
           <button id="copy" type="button">Copy launch string</button>
-          <button id="reset" type="button">Reset</button>
+          <button id="reset" type="button">Reset launch options</button>
         </div>
         <p id="copy-status" class="hint" role="status"></p>
         <p class="steam-path">In Steam, open the game’s <strong>Properties → General → Launch Options</strong> and paste the string.</p>
@@ -350,7 +364,22 @@
         <div class="actions">
           <button id="decoder-example" type="button">Try an example</button>
           <button id="decoder-clear" type="button" disabled>Clear</button>
+          <button id="decoder-import" type="button" aria-controls="import-preview" aria-expanded="false" disabled>Preview in generator</button>
         </div>
+        <section id="import-preview" aria-labelledby="import-title" hidden>
+          <h3 id="import-title" tabindex="-1">Import preview</h3>
+          <p id="import-error" class="warning" role="status" hidden></p>
+          <div id="import-details" hidden>
+            <dl class="import-summary">
+              <div id="import-converted-row" hidden><dt>Mapped to controls</dt><dd><code id="import-converted"></code></dd></div>
+              <div id="import-before-row" hidden><dt>Manual flags before the launcher</dt><dd><code id="import-before"></code></dd></div>
+              <div id="import-after-row" hidden><dt>Manual flags after %command%</dt><dd><code id="import-after"></code></dd></div>
+              <div><dt>Resulting launch string</dt><dd><code id="import-command"></code></dd></div>
+            </dl>
+            <p class="hint">Import replaces the current launch options and keeps your system profile.</p>
+            <button id="apply-import" type="button">Import into generator</button>
+          </div>
+        </section>
       </div>
       <section class="decoder-panel" aria-labelledby="decoder-results-title">
         <h2 id="decoder-results-title">Breakdown</h2>

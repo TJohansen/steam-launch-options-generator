@@ -1,4 +1,4 @@
-function isPositiveInteger(value) {
+export function isPositiveInteger(value) {
   return /^[1-9][0-9]*$/.test(value) && Number(value) <= 2147483647;
 }
 
@@ -10,14 +10,15 @@ export function generateLaunchString({
   dxvkCompiler = false, protonSdl = false, noNtsync = false, noFsync = false, noUploadHvv = false,
   dlssUpgrade = false, disableXalia = false, disableRadvHiz = false, mesaAntiLag = false,
   pulseLatency = '', deviceMemory = '', sharedMemory = '', renderer = '',
-  manual = '', placement = 'before',
+  manual = '', placement = 'before', manualAfter = '',
 } = {}) {
-  if (manual.includes('%command%')) {
+  const extraArgs = placement === 'both' ? manualAfter.trim() : '';
+  if (manual.includes('%command%') || extraArgs.includes('%command%')) {
     return { command: '', error: 'Remove %command% from Manual flags. The generator adds it automatically.' };
   }
 
   const flags = manual.trim();
-  if (flags && placement !== 'before' && placement !== 'after') {
+  if (flags && !['before', 'after', 'both'].includes(placement)) {
     return { command: '', error: 'Choose where to place your manual flags.' };
   }
 
@@ -95,7 +96,7 @@ export function generateLaunchString({
     ['x11', 'wayland'].includes(sdlVideo) && `SDL_VIDEODRIVER=${sdlVideo}`,
     vkd3dConfig && `VKD3D_CONFIG=${vkd3dConfig}`,
     noMicromaps && 'VKD3D_DISABLE_EXTENSIONS=VK_KHR_opacity_micromap,VK_EXT_opacity_micromap',
-    placement === 'before' && flags,
+    (placement === 'before' || placement === 'both') && flags,
     ...gamescopeArgs,
     gamemode ? 'gamemoderun' : performance && 'game-performance',
     mangohud && !gamescope && 'mangohud',
@@ -103,6 +104,7 @@ export function generateLaunchString({
     ['dx11', 'dx12', 'vulkan'].includes(renderer) && `-${renderer}`,
     dotaPulse && '-sdlaudiodriver pulse',
     placement === 'after' && flags,
+    extraArgs,
   ];
 
   return { command: parts.filter(Boolean).join(' '), error: '' };

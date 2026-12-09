@@ -25,11 +25,13 @@ Open <http://localhost:8000>. If you host the app remotely, use HTTPS to enable 
 
 ## Generator
 
-1. **Choose your system profile.** The profile starts blank. Select your hardware and Proton build to see which Proton, HDR, and FSR options fall outside documented support. Check the documentation for your installed build before opting into unverified options.
-2. **Find and select options.** Search by name or flag to narrow the list while keeping your current selections. FSR options are opt-in and depend on your Proton build, driver, and game.
+1. **Choose your system profile.** Select your hardware and Proton build to see which Proton, HDR, and FSR options fall outside documented support. Enable **Remember my profile on this device** to save those selections in this browser. Uncheck it to remove the saved copy, or use **Clear profile** to also clear the form’s profile fields. The app sends no profile or launch data to the site owner. Check the documentation for your installed build before opting into unverified options.
+2. **Find and select options.** Search by name, flag, or symptom, such as “audio crackles” or “uneven frame pacing.” Your current selections stay in place. FSR options are opt-in and depend on your Proton build, driver, and game.
 3. **Copy the launch string.** Paste it into **Steam → Library → game Properties → General → Launch Options**.
 
 The preview starts with `%command%`, which Steam replaces with the game’s launch command. Put manual environment variables before the launcher and game arguments after `%command%`. The generator preserves your quoting.
+
+If the preview flags duplicate assignments, conflicting renderers, or competing FPS limits, review the named settings before copying.
 
 ### Gamescope and MangoHud
 
@@ -45,6 +47,8 @@ PROTON_LOG=1 gamemoderun %command% -windowed
 ```
 
 The breakdown explains common Proton, Gamescope, MangoHud, and game options. It groups quoted values and known flag arguments. Your input stays in the browser, where shell expansions and inline scripts are displayed as text.
+
+Choose **Preview in generator** to see which flags can become controls, which will stay in the manual fields, and the resulting command. **Import into generator** replaces your current launch options and keeps your system profile. Commands containing shell operators or multiple lines stay in the decoder.
 
 ## Troubleshooting
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodeLaunchString } from '../decoder.mjs';
 import { generateLaunchString } from '../generator.mjs';
+import { previewLaunchImport } from '../launch-import.mjs';
 
 test('the default launch string has exactly one Steam placeholder', () => {
   assert.deepEqual(generateLaunchString(), { command: '%command%', error: '' });
@@ -160,4 +161,72 @@ test('the decoder explains launcher skips, Mesa GPU selection, and graphics opti
   assert.match(parts[4].description, /upscaler sharpness/);
   assert.match(parts.at(-2).description, /Skips REDlauncher/);
   assert.match(parts.at(-1).description, /Skips the in-game start screen/);
+});
+
+test('conflict warnings identify duplicate assignments and conflicting renderer flags', () => {
+  const { command } = generateLaunchString({ deviceMemory: '8192', manual: 'DXVK_CONFIG="dxgi.maxSharedMemory = 1024" PROTON_LOG=1 PROTON_LOG=0' });
+  const duplicate = decodeLaunchString(command);
+  assert.match(duplicate.warning, /DXVK_CONFIG is assigned more than once/);
+  assert.match(duplicate.warning, /PROTON_LOG is assigned more than once/);
+
+  const renderers = decodeLaunchString(generateLaunchString({ renderer: 'dx12', placement: 'after', manual: '-d3d11' }).command);
+  assert.match(renderers.warning, /Conflicting renderer overrides: -dx12, -d3d11/);
+  assert.equal(decodeLaunchString('%command% -dx12 -d3d12').warning, '');
+});
+
+test('conflict warnings identify competing active FPS limiters', () => {
+  const { command } = generateLaunchString({
+    fpsLimiter: 'vkd3d',
+    fpsCap: '60',
+    manual: 'DXVK_CONFIG="dxgi.maxSharedMemory = 1024; dxgi.maxFrameRate = 45" MANGOHUD_CONFIG=fps_limit=50',
+    mangohud: true,
+  });
+  const { warning } = decodeLaunchString(command);
+  assert.match(warning, /Multiple FPS limiters.*DXVK_CONFIG.*VKD3D_FRAME_RATE.*MANGOHUD_CONFIG/);
+  assert.match(decodeLaunchString('gamescope --framerate-limit=45 -- %command% +fps_max 60').warning, /Gamescope --framerate-limit.*\+fps_max/);
+  assert.equal(decodeLaunchString('VKD3D_FRAME_RATE=0 MANGOHUD_CONFIG=fps_limit=60 %command% +fps_max 0').warning, '');
+  assert.equal(decodeLaunchString('VKD3D_FRAME_RATE=60 DXVK_CONFIG="dxgi.maxSharedMemory=1024" %command% +fps_max 0').warning, '');
+});
+
+test('conflict warnings distinguish quoted text, command boundaries, and flag positions', () => {
+  const command = 'TAG=first sh -c "TAG=second -dx11 -vulkan" && TAG=second gamescope -r 60 -- %command% -dx12 +exec "-vulkan.cfg"';
+  assert.equal(decodeLaunchString(command).warning, '');
+  assert.equal(decodeLaunchString('PROTON_LOG=1 %command% PROTON_LOG=0').warning.includes('assigned more than once'), false);
+});
+
+test('an import round-trips supported flags and keeps custom flags on both sides', () => {
+  const { command } = generateLaunchString({
+    protonLog: true, noDxr: true, gamemode: true, mangohud: true,
+    fpsLimiter: 'dxvk', fpsCap: '60', deviceMemory: '8192',
+    gamescope: { gameWidth: '1920', gameHeight: '1080', fullscreen: true },
+    renderer: 'dx12', dotaPulse: true, placement: 'both',
+    manual: 'EXAMPLE="two words"', manualAfter: '+exec "example config.cfg"',
+  });
+  const imported = previewLaunchImport(command);
+  assert.equal(imported.error, '');
+  assert.equal(imported.command, command);
+  assert.equal(imported.before, 'EXAMPLE="two words"');
+  assert.equal(imported.after, '+exec "example config.cfg"');
+  assert.equal(imported.options.fpsCap, '60');
+  assert.equal(imported.options.gamescope.gameWidth, '1920');
+  assert.equal(imported.options.renderer, 'dx12');
+  assert.ok(imported.options.dotaPulse);
+});
+
+test('an import keeps incompatible flags, duplicate assignments, and custom wrappers as written', () => {
+  const command = 'PROTON_ENABLE_WAYLAND=1 PROTON_LOG=1 PROTON_LOG=0 gamescope --sharpness 4 -- %command% -d3d12';
+  const imported = previewLaunchImport(command, field => field !== 'protonWayland');
+  assert.equal(imported.command, command);
+  assert.deepEqual(imported.converted, []);
+  assert.equal(imported.before, command.split(' %command% ')[0]);
+  assert.equal(imported.after, '-d3d12');
+  assert.equal(previewLaunchImport('PROTON_FORCE_HDR=1 %command%').before, 'PROTON_FORCE_HDR=1');
+  const expanded = 'PREFIX="$HOME/custom path" PROTON_LOG=1 %command%';
+  assert.equal(previewLaunchImport(expanded).before, 'PREFIX="$HOME/custom path" PROTON_LOG=1');
+});
+
+test('an import requires one placeholder and refuses unsupported shell layouts', () => {
+  for (const command of ['-dx12', '%command% %command%', 'echo x && %command%', 'TEST="unfinished %command%', '%command%\n-windowed']) {
+    assert.ok(previewLaunchImport(command).error);
+  }
 });
