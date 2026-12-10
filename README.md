@@ -6,26 +6,13 @@
 
 <p align="center">Build and decode Steam launch options for Linux, right in your browser.</p>
 
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#generator">Generator</a> ·
-  <a href="#decoder">Decoder</a> ·
-  <a href="#troubleshooting">Troubleshooting</a>
-</p>
+<p align="center"><strong><a href="https://tjohansen.github.io/steam-launch-options-generator/">Open the Steam Launch Options Generator</a></strong></p>
 
-## Quick start
-
-Run this Python 3 command from the repository directory.
-
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
-
-Open <http://localhost:8000>. If you host the app remotely, use HTTPS to enable the browser clipboard API.
+Use the generator to build a launch string for a Linux game, or paste one into the decoder to understand what it changes before you try it.
 
 ## Generator
 
-1. **Choose your system profile.** Select your hardware and Proton build to see which Proton, HDR, and FSR options fall outside documented support. Enable **Remember my profile on this device** to save those selections in this browser. Uncheck it to remove the saved copy, or use **Clear profile** to also clear the form’s profile fields. The app sends no profile or launch data to the site owner. Check the documentation for your installed build before opting into unverified options.
+1. **Choose your system profile.** Select your hardware and Proton build to see which Proton, HDR, and FSR options fall outside documented support. Enable **Remember my profile on this device** to save those selections in this browser. Uncheck it to remove the saved copy, or use **Clear profile** to also clear the form’s profile fields. Check the documentation for your installed build before opting into unverified options.
 2. **Find and select options.** Search by name, flag, or symptom, such as “audio crackles” or “uneven frame pacing.” Your current selections stay in place. FSR options are opt-in and depend on your Proton build, driver, and game.
 3. **Copy the launch string.** Paste it into **Steam → Library → game Properties → General → Launch Options**.
 
@@ -57,10 +44,25 @@ Choose **Preview in generator** to see which flags can become controls, which wi
 
 For game reports and technical references behind these options, see the [Steam top 20 flag review](./STEAM-FLAG-RESEARCH.md).
 
-## GitHub Pages
+## Privacy
 
-Set **Settings → Pages → Source** to **GitHub Actions**. The Pages workflow packages the listed browser assets and deploys the site on pushes to `main`. [Pages workflow](./.github/workflows/pages.yml) · [Repository publishing guidance](./AGENTS.md)
+The app processes launch strings in your browser and never executes them. Your profile starts blank. Only enabling **Remember my profile on this device** saves the selected system profile in browser storage. Launch strings are never saved there.
 
-## Credits
+## Local development
+
+From the repository root, run the tests with Node.js and start a local server with Python 3. The app uses native browser modules and needs no package installation or build step.
+
+```sh
+node --test
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open <http://127.0.0.1:8000/> to try both tools. For a decoding or import bug, a short, anonymized launch string and the result you expected make a useful [bug report](https://github.com/TJohansen/steam-launch-options-generator/issues).
+
+## Credits and license
 
 The form and copyable preview draw on [SteamCommandGen](https://github.com/N3ruk/SteamCommandGen) and [Gamescope GUI](https://github.com/sidewalksndskeletons/gamescope-gui). Option names follow the [Proton-CachyOS documentation](https://github.com/CachyOS/proton-cachyos).
+
+The project’s original code and documentation are available under the [MIT License](LICENSE). Keep the copyright and license notice when redistributing copies or substantial portions.
+
+The footer uses the [GitHub mark from Octicons](https://github.com/primer/octicons/blob/3373ca66d742139a82ba6cac8e25bde287b79c15/icons/mark-github-16.svg). Its upstream MIT notice is included in `index.html`. The project license excludes the project artwork (`logo.png` and `favicon.ico`) and grants no trademark rights. Use of the GitHub mark is subject to [GitHub’s logo guidelines](https://github.com/logos).
