@@ -107,6 +107,17 @@ export function describeEnvironment(name, value) {
 
   const values = value.split(',');
   switch (name) {
+    case 'FSR4_MODEL':
+    case 'PROTON_FSR4_MODEL': {
+      if (value === 'fp8') return 'Requests the FP8 upscaling model in GE-Proton 11-16 and later. Its use depends on GPU and driver support.';
+      const models = {
+        int8: 'Requests the standard INT8 upscaling model.',
+        int8_lite: 'Requests the INT8 Lite upscaling model. It requires amdxcffx64.dll from FSR 4.1.2 or newer.',
+        int8_rdna2: 'Requests the RDNA 2 variant of the INT8 upscaling model.',
+      };
+      if (!Object.hasOwn(models, value)) return 'Selects an FSR 4 upscaling model in GE-Proton 11-16 and later. This value is undocumented.';
+      return models[value] + ' In GE-Proton 11-16 the RDNA 3 WMMA workaround can override this request with emulated FP8. Version 11-17 suppresses that emulated capability for explicit INT8 requests. GPUs with native FP8 can still use FP8.';
+    }
     case 'PROTON_USE_XALIA':
       return value === '0'
         ? 'Disables Xalia, Proton’s optional controller-friendly interface for keyboard-and-mouse menus.'

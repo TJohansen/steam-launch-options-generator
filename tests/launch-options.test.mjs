@@ -267,3 +267,26 @@ test('MangoHud conflict warnings use the first cap in a switchable list', () => 
     else assert.equal(warning, '', command);
   }
 });
+
+for (const name of ['FSR4_MODEL', 'PROTON_FSR4_MODEL']) {
+  for (const [value, expected] of [
+    ['fp8', /Requests the FP8 upscaling model/],
+    ['int8', /standard INT8 upscaling model/],
+    ['int8_lite', /INT8 Lite.*amdxcffx64\.dll from FSR 4\.1\.2 or newer/],
+    ['int8_rdna2', /RDNA 2 variant/],
+    ['INT8', /value is undocumented/],
+    ['example', /value is undocumented/],
+  ]) {
+    test(`the decoder describes ${name}=${value}`, () => {
+      const assignment = `${name}=${value}`;
+      const { parts, warning } = decodeLaunchString(`${assignment} %command%`);
+      assert.equal(warning, '');
+      assert.equal(parts[0].text, assignment);
+      assert.match(parts[0].description, expected);
+      if (value.startsWith('int8')) {
+        assert.match(parts[0].description, /11-16.*RDNA 3 WMMA.*emulated FP8/);
+        assert.match(parts[0].description, /11-17.*explicit INT8.*native FP8/);
+      }
+    });
+  }
+}
