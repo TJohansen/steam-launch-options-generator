@@ -27,7 +27,7 @@ jobs:
           files=(
             index.html style.css logo.png favicon.ico
             app.js generator.mjs profile.mjs decoder-ui.mjs decoder.mjs decoder-options.mjs launch-import.mjs
-            assets/orbit.png assets/tux.png assets/gamepad.png
+            assets/orbit.png assets/tux.png assets/tux-december.png assets/gamepad.png
             assets/space.woff2 assets/dm.woff2 assets/OFL-space.txt assets/OFL-dm.txt
           )
           [[ ! -L assets ]]

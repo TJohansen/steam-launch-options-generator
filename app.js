@@ -341,6 +341,56 @@ jumpToCommand.addEventListener('click', () => {
   preview.scrollIntoView({ block: 'center' });
 });
 
+const mascot = document.querySelector('.mascot');
+const sprite = mascot.querySelector('img');
+const regularSprite = sprite.getAttribute('src');
+const motion = document.querySelector('#motion');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let midnightTimer;
+
+function syncSeason() {
+  clearTimeout(midnightTimer);
+  if (document.hidden) return;
+
+  const now = new Date();
+  const source = now.getMonth() === 11 ? './assets/tux-december.png' : regularSprite;
+  if (sprite.getAttribute('src') !== source) sprite.src = source;
+
+  // Local midnight can be more or less than 24 hours away when clocks change.
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  midnightTimer = setTimeout(syncSeason, midnight - now);
+}
+
+document.addEventListener('visibilitychange', syncSeason);
+syncSeason();
+
+function syncMotion() {
+  const paused = document.documentElement.classList.contains('still');
+  motion.title = paused ? 'Play animations' : 'Pause animations';
+  motion.setAttribute('aria-label', motion.title);
+  mascot.disabled = paused || reducedMotion.matches;
+  if (mascot.disabled) mascot.classList.remove('launching');
+}
+
+motion.addEventListener('click', () => {
+  document.documentElement.classList.toggle('still');
+  syncMotion();
+});
+reducedMotion.addEventListener('change', syncMotion);
+syncMotion();
+
+function launchRocket() {
+  if (!mascot.disabled && mascot.getBoundingClientRect().bottom > 0) {
+    mascot.classList.add('launching');
+  }
+}
+
+mascot.addEventListener('click', launchRocket);
+mascot.addEventListener('animationend', event => {
+  if (event.animationName === 'liftoff') mascot.classList.remove('launching');
+});
+
 copy.addEventListener('click', async () => {
   const command = preview.value;
   clearCopyFeedback();
@@ -351,6 +401,7 @@ copy.addEventListener('click', async () => {
     copyLabel.textContent = 'Copied!';
     status.textContent = 'Copied to clipboard.';
     copyTimer = setTimeout(clearCopyFeedback, 2200);
+    launchRocket();
   } catch {
     if (preview.value !== command) return;
     preview.focus();

@@ -57,9 +57,9 @@ button, .github-link {
   font: 650 .9375rem/1.4 "DM Sans", system-ui, sans-serif;
   transition: background-color .15s, border-color .15s, color .15s, filter .15s;
 }
-button:disabled { opacity: .6; cursor: default; }
+button:disabled:not(.mascot) { opacity: .6; cursor: default; }
 button:enabled:hover, .github-link:hover { background-color: #243556; border-color: #51688f; }
-button:enabled:active { transform: translateY(1px); }
+button:enabled:active:not(.mascot) { transform: translateY(1px); }
 #copy, #apply-import, .launch-tools button[aria-pressed="true"] {
   background: linear-gradient(110deg,#56ddff,#23bef7);
   border-color: transparent;
@@ -347,7 +347,7 @@ code { color: #8bdeff; }
     color: var(--accent);
   }
   .catalog :is(input, select, summary) { scroll-margin-bottom: 76px; }
-  .mascot { left: auto; right: 2%; transform: translateY(-50%); width: 33%; }
+  .mascot { left: auto; right: 4%; transform: translateY(-50%); width: 33%; }
   .app-header { background-position: 38% bottom; }
   .instructions img { display: block; width: 130px; }
   .instructions ol { width: calc(100% - 100px); }
@@ -362,8 +362,8 @@ code { color: #8bdeff; }
   h1 { font-size: clamp(1.6rem, 6vw, 2rem); }
   h1 span { display: block; }
   .intro { margin-top: 8px; font-size: .875rem; width: 50%; }
-  .mascot { width: min(52%, 240px); top: 38%; right: 0; }
-  .github-link { top: 10px; padding: 8px; }
+  .mascot { width: min(52%, 212px); top: 42%; right: 0; }
+  .github-link { top: 6px; right: -5px; padding: 8px; }
   .launch-tools { width: 100%; }
   .launch-tools button { flex: 1; min-width: 0; }
   .profile-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -391,12 +391,160 @@ code { color: #8bdeff; }
   #search::placeholder { font-size: .8125rem; }
   h1 { font-size: 1.5rem; }
 }
+
+/* Keep the hit target still while the rocket flies. */
+.mascot, .mascot:enabled:hover {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  opacity: 1;
+  z-index: 1;
+  image-rendering: pixelated;
+  user-select: none;
+}
+.mascot:disabled { pointer-events: none; }
+.rocket, .sprite, .sprite img { display: block; }
+.rocket { position: relative; pointer-events: none; }
+.sprite { overflow: hidden; }
+.sprite img { width: 800%; height: auto; }
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.github-link, .launch-tools, #motion { z-index: 2; }
+#motion {
+  position: absolute;
+  right: 0;
+  bottom: 24px;
+  padding: 9px;
+  background: #0b1226b3;
+  color: #d0dcf8;
+}
+#motion:hover { background: #243556; color: white; }
+#motion .icon { width: 17px; height: 17px; }
+.still .pause, :root:not(.still) .play { display: none; }
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  /* Leave the exhaust outside the button so it never overlaps the title's hit area. */
+  .mascot {
+    width: min(39%, 159px);
+    border-radius: 50%;
+    --return-path: translate(-14%, 58%) scale(.35);
+  }
+  .rocket { margin-left: -33.333%; }
+  .sky { left: 52%; overflow: hidden; }
+  .launch-tools { width: calc(100% - 52px); }
+  .launch-tools button { gap: 6px; padding-inline: 4px; font-size: .875rem; }
+  #motion { bottom: 23px; padding: 11px; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .mascot { animation: drift 4s ease-in-out; }
+  /* Each step shows one of eight pixel-art frames. */
+  .sprite img { animation: exhaust .8s steps(8) infinite; }
+  .sprite { animation: hover-flight 3.6s ease-in-out infinite; }
+  .launching .rocket { animation: liftoff 1.85s both; }
+  .launching .rocket::before {
+    content: "";
+    position: absolute;
+    top: 70%;
+    right: 57%;
+    width: 105%;
+    height: 9%;
+    transform-origin: right;
+    rotate: -22deg;
+    background: linear-gradient(90deg, transparent, #ff6428, #ffdc57 78%, #fffce3);
+    clip-path: polygon(0 27%, 75% 10%, 46% 0, 100% 0, 100% 100%, 24% 90%, 70% 60%, 0 60%);
+    animation: trail 1.85s both;
+  }
+  @keyframes exhaust { to { transform: translateX(-100%); } }
+  @keyframes hover-flight {
+    0%, 100% { transform: translate(-2%, 2%) rotate(1deg); }
+    50% { transform: translate(2%, -3%) rotate(-1deg); }
+  }
+  @keyframes liftoff {
+    0% { animation-timing-function: ease-out; }
+    15% { transform: translate(-8%, 7%) rotate(-6deg); animation-timing-function: ease-in; }
+    42% { transform: translate(160%, -166%) rotate(-16deg); opacity: 1; }
+    43%, 52% {
+      transform: var(--return-path, translate(-44%, 115%) scale(.6));
+      opacity: 0;
+      animation-timing-function: cubic-bezier(.16,.76,.33,1);
+    }
+    60% { opacity: 1; }
+    86% { transform: translate(3%, -3%) rotate(2deg); animation-timing-function: ease-in-out; }
+    100% { transform: none; }
+  }
+  @keyframes trail {
+    0%, 14%, 44%, 100% { transform: scaleX(0); opacity: 0; }
+    28%, 41% { transform: scaleX(1); opacity: 1; }
+  }
+
+  /* Short diagonal streaks leave the horizon and title clear. */
+  .meteor {
+    position: absolute;
+    left: 65%;
+    top: 0;
+    width: 90px;
+    height: 2px;
+    background: linear-gradient(90deg, white, #54dfff, transparent);
+    rotate: -28deg;
+    opacity: 0;
+    animation: streak 7.2s linear infinite;
+  }
+  .meteor::before {
+    content: "";
+    position: absolute;
+    inset: -1px auto auto 0;
+    width: 4px;
+    height: 4px;
+    background: white;
+    box-shadow: 0 0 8px 2px #65baff;
+  }
+  .meteor:nth-child(2) { left: 97%; animation-delay: -3s; width: 65px; }
+  .meteor:nth-child(3) { left: 49%; top: 31%; animation-delay: -5.7s; width: 52px; }
+  @keyframes streak {
+    0% { transform: translateX(0); opacity: 0; }
+    3% { opacity: 1; }
+    11%, 100% { transform: translateX(-310px); opacity: 0; }
+  }
+  .stars {
+    position: absolute;
+    top: 18%;
+    left: 51%;
+    width: 3px;
+    height: 3px;
+    color: #a1f4ff;
+    background: white;
+    box-shadow: -3px 0, 3px 0, 0 -3px, 0 3px, 0 0 10px 3px #4b93ff,
+      -22vw 83px white, 8vw 64px white, 30vw 25px #efc0ff, -57vw 36px white;
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+  .stars:last-child { left: 85%; top: 39%; animation-delay: -1.4s; }
+  @keyframes twinkle { 0%, 70%, 100% { opacity: .08; } 35% { opacity: 1; } }
+
+  .workspace { animation: reveal .24s ease-out; }
+  .option-category[open] .category-body { animation: reveal .18s ease-out; }
+  @keyframes reveal { from { opacity: .25; translate: 0 5px; } }
+  #copy.copied { position: relative; animation: confirm .55s ease-out; }
+  #copy.copied::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    width: 5px;
+    height: 5px;
+    box-shadow: -76px 14px #fecc54, 67px 19px #c798ff, 51px -17px #42d6ff,
+      -33px -20px #73ffd4, 22px 17px #ffb04a, -63px -12px #e487ff,
+      -18px 23px #42d6ff, 4px -22px #fff, 76px -9px #6effcd;
+    animation: celebrate .68s ease-out both;
+  }
+  @keyframes confirm { 30% { box-shadow: 0 0 26px #46ffb968; } }
+  @keyframes celebrate {
+    from { transform: scale(.8); opacity: 0; }
+    24% { opacity: 1; }
+    to { transform: scale(1.25, 2.6); opacity: 0; }
+  }
   .output:has(.copied) .instructions img { animation: bounce .45s ease-out; }
   @keyframes bounce { 45% { translate: 0 -8px; rotate: -6deg; } }
-  @keyframes drift { 50% { translate: 3px -5px; } }
+  .still #copy.copied::after, .still .sky { display: none; }
+  .still *, .still *::before, .still *::after { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
+  #motion { display: none; }
   *, *::before, *::after { transition: none !important; }
 }
