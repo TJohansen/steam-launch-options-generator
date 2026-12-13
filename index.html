@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d1120">
+  <meta name="theme-color" content="#090e1c">
   <title>Steam Launch Options Generator</title>
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="stylesheet" href="./style.css">
@@ -11,28 +11,94 @@
   <script type="module" src="./decoder-ui.mjs"></script>
 </head>
 <body>
-  <main>
-    <header class="app-header">
-      <img class="app-logo" src="./logo.png" width="104" height="104" alt="">
-      <div>
-        <h1>Steam launch options</h1>
-        <p class="intro">Build a launch string for Steam or understand one you found.</p>
+  <!-- Octicons mark-github-16: https://github.com/primer/octicons/blob/3373ca66d742139a82ba6cac8e25bde287b79c15/icons/mark-github-16.svg
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h8m4 0h4 M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M16 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+      <symbol id="i-chip" viewBox="0 0 24 24"><path d="M7 5h10q2 0 2 2v10q0 2-2 2H7q-2 0-2-2V7q0-2 2-2ZM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5m0-3.5V7"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6M5 13h.5M8 8l.4.4M12 6v.5M19 13h-.5M13 15a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 1 1 2.8 0"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+      <symbol id="i-display" viewBox="0 0 24 24"><path d="M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM12 17v4M8 21h8"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+      <symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14 3a6 6 0 0 0-5 8l-6 6a2.8 2.8 0 0 0 4 4l6-6a6 6 0 0 0 8-7l-4 4-4-1-1-4 4-4Z"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7m9 0h7"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M10 9h9q2 0 2 2v8q0 2-2 2h-9q-2 0-2-2v-8q0-2 2-2ZM15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-prompt" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+    </defs>
+  </svg>
+  <header class="app-header">
+    <div class="container">
+      <img class="mascot" src="./assets/tux.png" width="158" height="90" alt="">
+      <div class="brand">
+        <img class="app-logo" src="./logo.png" width="76" height="76" alt="">
+        <div>
+          <h1>Steam <span>Launch Options</span></h1>
+          <p class="intro">Build and decode Steam launch strings for Linux.</p>
+        </div>
       </div>
-    </header>
-
-    <nav class="launch-tools" aria-label="Launch tools">
-      <button id="show-generator" type="button" aria-controls="generator" aria-pressed="true">Generator</button>
-      <button id="show-decoder" type="button" aria-controls="decoder" aria-pressed="false">Decoder</button>
-    </nav>
-
+      <nav class="launch-tools" aria-label="Launch tools">
+        <button id="show-generator" type="button" aria-controls="generator" aria-pressed="true"><svg class="icon sliders" aria-hidden="true"><use href="#i-sliders"/></svg>Generator</button>
+        <button id="show-decoder" type="button" aria-controls="decoder" aria-pressed="false"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>Decoder</button>
+      </nav>
+      <a class="github-link" href="https://github.com/TJohansen/steam-launch-options-generator" aria-label="View project on GitHub">
+        <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"></path>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+  <main class="container">
     <div class="workspace" id="generator">
       <form aria-label="Launch options" id="options" autocomplete="off">
-        <fieldset class="profile">
-          <legend>System profile</legend>
+        <section class="profile panel" aria-labelledby="profile-title">
+          <div class="heading">
+            <h2 id="profile-title"><svg class="icon chip" aria-hidden="true"><use href="#i-chip"/></svg>System profile</h2>
+            <button class="help" type="button" popovertarget="profile-help" aria-label="About system profiles"><svg class="icon info" aria-hidden="true"><use href="#i-info"/></svg></button>
+            <div id="profile-help" popover>
+              <h3>System profile</h3>
+              <p>Choose your hardware and Proton build to check which options suit your setup. For Windows games, find your Proton build under <strong>Properties → Compatibility</strong> in Steam.</p>
+              <button type="button" popovertarget="profile-help" popovertargetaction="hide">Got it</button>
+            </div>
+            <button id="clear-profile" type="button" aria-label="Clear profile" disabled>Clear<span> profile</span></button>
+          </div>
           <div class="profile-grid">
-            <label>Distro
+            <label>Linux distribution
               <select id="distro">
-                <option value="">Select Linux distribution</option>
+                <option value="">Select distribution</option>
                 <option value="cachyos">CachyOS</option>
                 <option value="arch">Arch Linux</option>
                 <option value="bazzite">Bazzite</option>
@@ -44,7 +110,7 @@
             </label>
             <label>GPU vendor
               <select id="vendor">
-                <option value="">Select GPU vendor</option>
+                <option value="">Select vendor</option>
                 <option value="amd">AMD</option>
                 <option value="nvidia">NVIDIA</option>
                 <option value="intel">Intel</option>
@@ -56,7 +122,7 @@
             </label>
             <label>Proton build
               <select id="proton">
-                <option value="">Select Proton build</option>
+                <option value="">Select build</option>
                 <option value="cachyos">Proton-CachyOS</option>
                 <option value="ge">GE-Proton</option>
                 <option value="valve">Valve Proton / Experimental</option>
@@ -64,28 +130,31 @@
               </select>
             </label>
           </div>
-          <small>The profile helps check which options suit your setup. For Windows games, look under Properties → Compatibility in Steam to check your Proton build.</small>
-          <label class="profile-remember">
-            <input id="rememberProfile" type="checkbox" aria-describedby="profile-storage-help">
-            Remember my profile on this device
-          </label>
-          <small id="profile-storage-help">Saves only your distro, GPU, and Proton choices in this browser. The app sends neither your profile nor your launch options to the site owner.</small>
-          <div class="actions">
-            <button id="clear-profile" type="button" disabled>Clear profile</button>
+          <div class="profile-options">
+            <label class="profile-remember">
+              <input id="rememberProfile" type="checkbox" aria-describedby="profile-storage-help">
+              Remember my profile on this device
+            </label>
+            <small id="profile-storage-help">Saved only in this browser. No profile or launch data goes to the site owner.</small>
+            <small id="profile-status" class="guide" role="status"></small>
+            <label class="override" id="override-row" hidden><input id="override" type="checkbox"> Allow options outside this profile’s documented support</label>
           </div>
-          <small id="profile-status" class="guide" role="status"></small>
-        </fieldset>
-        <label class="override" id="override-row" hidden><input id="override" type="checkbox"> Allow options outside this profile’s documented support</label>
+        </section>
 
-        <div class="search">
-          <label class="field-label" for="search">Search by symptom, option, or flag</label>
-          <input id="search" type="search" placeholder="e.g. audio crackles, uneven frame pacing, or HDR" autocomplete="off" aria-controls="catalog">
-          <p id="search-result" class="hint" role="status" hidden>No options match your search. Try a shorter symptom, an option name, or a flag.</p>
-        </div>
-
-        <div id="catalog">
+        <section id="catalog" class="catalog panel" aria-labelledby="catalog-title">
+          <div class="heading">
+            <h2 id="catalog-title"><svg class="icon sliders" aria-hidden="true"><use href="#i-sliders"/></svg>Launch options</h2>
+            <button id="expand-all" type="button" aria-controls="catalog">Expand all</button>
+          </div>
+          <div class="search">
+            <label class="sr-only" for="search">Search by symptom, option, or flag</label>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="search" type="search" placeholder="Search flags or symptoms…" autocomplete="off" aria-controls="catalog" aria-keyshortcuts="/">
+            <kbd aria-hidden="true">/</kbd>
+            <p id="search-result" class="hint" role="status" hidden>No options match your search. Try a shorter symptom, an option name, or a flag.</p>
+          </div>
           <details class="option-category" data-group>
-            <summary>Performance</summary>
+            <summary><svg class="icon gauge" aria-hidden="true"><use href="#i-gauge"/></svg><span>Performance</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <label class="option">
                 <span><strong>CachyOS performance mode</strong><small>Ask CachyOS to use its performance power profile while the game runs. <code>game-performance</code></small><small id="performance-note" class="guide"></small></span>
@@ -99,7 +168,7 @@
           </details>
 
           <details class="option-category" data-group>
-            <summary>Performance display and frame limits</summary>
+            <summary><svg class="icon activity" aria-hidden="true"><use href="#i-activity"/></svg><span>Performance display and frame limits</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <div class="option option-details" data-keywords="MANGOHUD_CONFIG fps_limit fps_limit_method --mangoapp">
                 <label class="option-toggle">
@@ -131,7 +200,7 @@
           </details>
 
           <details class="option-category" data-group>
-            <summary>Upscaling and frame generation</summary>
+            <summary><svg class="icon layers" aria-hidden="true"><use href="#i-layers"/></svg><span>Upscaling and frame generation</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <p class="hint" id="fsr-help">FSR is AMD’s technology for upscaling and generating frames. Support depends on the game, graphics driver, and Proton build. <a id="proton-docs">Build documentation</a></p>
               <label class="option">
@@ -157,7 +226,7 @@
             </div>
           </details>
           <details class="option-category" data-group>
-            <summary>Display, HDR, and input</summary>
+            <summary><svg class="icon display" aria-hidden="true"><use href="#i-display"/></svg><span>Display, HDR, and input</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <p class="hint">For desktop HDR, enable HDR on a supported display and use native Wine Wayland on a compatible Wayland desktop. For Gamescope, enable its HDR output and use Proton’s default display driver. Then enable HDR in the game if needed. <a href="https://github.com/GloriousEggroll/proton-ge-custom#enable-hdr">HDR setup</a></p>
               <label class="option" data-keywords="winewayland xwayland">
@@ -192,7 +261,7 @@
           </details>
 
           <details class="option-category" data-group>
-            <summary>Gamescope</summary>
+            <summary><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg><span>Gamescope</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <div class="option option-details" data-keywords="gamescope fullscreen game resolution output resolution -w -h -f cursor mouse --force-grab-cursor HDR --hdr-enabled" data-symptoms="cursor mouse escapes leaves window">
                 <label class="option-toggle">
@@ -235,7 +304,7 @@
           </details>
 
           <details class="option-category" data-group>
-            <summary>Audio</summary>
+            <summary><svg class="icon audio" aria-hidden="true"><use href="#i-audio"/></svg><span>Audio</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <div class="option option-details" data-symptoms="audio sound crackles crackling pops popping">
                 <label class="field-label" for="pulseLatency">PulseAudio buffer (ms)</label>
@@ -250,7 +319,7 @@
           </details>
 
           <details class="option-category" data-group>
-            <summary>Launch troubleshooting</summary>
+            <summary><svg class="icon tool" aria-hidden="true"><use href="#i-tool"/></svg><span>Launch troubleshooting</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <div class="option option-details" data-symptoms="crash crashes startup launch vulkan|won't launch vulkan|won't start vulkan">
                 <label class="field-label" for="renderer">Renderer override</label>
@@ -289,7 +358,7 @@
           </details>
 
           <details class="option-category" data-group>
-            <summary>AMD graphics troubleshooting</summary>
+            <summary><svg class="icon chip" aria-hidden="true"><use href="#i-chip"/></svg><span>AMD graphics troubleshooting</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <label class="option" data-keywords="Crimson Desert artifact black outlines RADV HiZ" data-symptoms="black outlines cracks surfaces graphics rendering artifacts">
                 <span><strong>Disable hierarchical depth optimization (RADV)</strong><small>Try this for black outlines or cracks on surfaces, as reported in Crimson Desert. It can reduce performance. Turn it back off if the game fails to launch.</small><small><code>RADV_DEBUG=nohiz</code></small><small id="disableRadvHiz-note" class="guide"></small></span>
@@ -303,7 +372,7 @@
           </details>
 
           <details class="option-category" data-group>
-            <summary>DirectX 12 troubleshooting</summary>
+            <summary><svg class="icon cube" aria-hidden="true"><use href="#i-cube"/></svg><span>DirectX 12 troubleshooting</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body">
               <label class="option" data-symptoms="crash crashes crashing freeze freezes ray tracing raytracing dxr">
                 <span><strong>Disable DirectX Raytracing</strong><small>Turns off DirectX ray tracing under Proton. Try it if Cyberpunk 2077 crashes or Phantom Blade Zero gets stuck preparing shaders.</small><small><code>VKD3D_CONFIG=nodxr</code></small></span>
@@ -320,7 +389,7 @@
             </div>
           </details>
           <details class="option-category" data-group>
-            <summary>Manual flags</summary>
+            <summary><svg class="icon terminal" aria-hidden="true"><use href="#i-terminal"/></svg><span>Manual flags</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="category-body" data-search-row data-keywords="manual flags">
               <label class="field-label" for="placement">Placement</label>
               <select id="placement">
@@ -338,26 +407,44 @@
               <small id="manual-help">Put settings like <code>MANGOHUD=1</code> before the launcher and game arguments like <code>-windowed</code> after <code>%command%</code>. Steam replaces that placeholder with the game’s launch command.</small>
             </div>
           </details>
-        </div>
+          <button id="jump-to-command" type="button" aria-controls="command" hidden></button>
+        </section>
       </form>
 
-      <section class="preview" aria-labelledby="preview-title">
-        <h2 id="preview-title">Launch string</h2>
-        <label class="sr-only" for="command">Generated Steam launch string</label>
-        <textarea id="command" readonly rows="4" spellcheck="false"></textarea>
-        <p id="warning" class="warning" role="status" hidden></p>
-        <div class="actions">
-          <button id="copy" type="button">Copy launch string</button>
-          <button id="reset" type="button">Reset launch options</button>
-        </div>
-        <p id="copy-status" class="hint" role="status"></p>
-        <p class="steam-path">In Steam, open the game’s <strong>Properties → General → Launch Options</strong> and paste the string.</p>
-      </section>
+      <div class="output">
+        <section class="preview panel" aria-labelledby="preview-title">
+          <div class="heading">
+            <h2 id="preview-title"><svg class="icon terminal" aria-hidden="true"><use href="#i-terminal"/></svg>Launch string</h2>
+            <span class="live">Live</span>
+          </div>
+          <label class="sr-only" for="command">Generated Steam launch string</label>
+          <div class="console">
+            <svg class="icon prompt" aria-hidden="true"><use href="#i-prompt"/></svg>
+            <textarea id="command" aria-describedby="warning" readonly rows="4" spellcheck="false"></textarea>
+          </div>
+          <p id="warning" class="warning" role="status" hidden></p>
+          <div class="actions">
+            <button id="copy" type="button"><svg class="icon copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy launch string</span></button>
+            <button id="reset" type="button" aria-label="Reset launch options"><svg class="icon reset" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
+          </div>
+          <p id="copy-status" class="hint" role="status"></p>
+        </section>
+
+        <section class="instructions panel" aria-labelledby="instructions-title">
+          <h2 id="instructions-title"><svg class="icon book" aria-hidden="true"><use href="#i-book"/></svg>How to use in Steam</h2>
+          <ol>
+            <li>Right-click your game in <strong>Library</strong>.</li>
+            <li>Open <strong>Properties → General</strong>.</li>
+            <li>Paste the string into <strong>Launch Options</strong>.</li>
+          </ol>
+          <img src="./assets/gamepad.png" width="84" height="62" alt="">
+        </section>
+      </div>
     </div>
 
     <section class="decoder workspace" id="decoder" aria-labelledby="decoder-title" hidden>
-      <div class="decoder-panel">
-        <h2 id="decoder-title">Launch parameter decoder</h2>
+      <div class="decoder-panel panel">
+        <h2 id="decoder-title"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>Launch parameter decoder</h2>
         <p class="hint" id="decoder-help">Paste a launch string from ProtonDB or elsewhere. The breakdown updates as you type.</p>
         <label class="field-label" for="decoder-input">Launch string to decode</label>
         <textarea id="decoder-input" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="decoder-help" placeholder="PROTON_LOG=1 gamemoderun %command%"></textarea>
@@ -381,8 +468,8 @@
           </div>
         </section>
       </div>
-      <section class="decoder-panel" aria-labelledby="decoder-results-title">
-        <h2 id="decoder-results-title">Breakdown</h2>
+      <section class="decoder-panel panel" aria-labelledby="decoder-results-title">
+        <h2 id="decoder-results-title"><svg class="icon list" aria-hidden="true"><use href="#i-list"/></svg>Breakdown</h2>
         <p class="hint" id="decoder-empty">Each part of the launch string will appear here, in order.</p>
         <p class="warning" id="decoder-warning" role="status" hidden></p>
         <p class="sr-only" id="decoder-status" role="status"></p>
@@ -390,36 +477,8 @@
       </section>
     </section>
   </main>
-  <footer class="app-footer">
+  <footer class="app-footer container">
     <p>Vibecoded with love, mostly for myself. Your social security number is not a launch flag.</p>
-    <!-- Octicons mark-github-16: https://github.com/primer/octicons/blob/3373ca66d742139a82ba6cac8e25bde287b79c15/icons/mark-github-16.svg
-MIT License
-
-Copyright (c) 2026 GitHub Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-    -->
-    <a href="https://github.com/TJohansen/steam-launch-options-generator" aria-label="View project on GitHub">
-      <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
-        <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"></path>
-      </svg>
-    </a>
   </footer>
 </body>
 </html>

@@ -9,6 +9,10 @@ const warning = document.querySelector('#warning');
 const status = document.querySelector('#copy-status');
 const profileStatus = document.querySelector('#profile-status');
 const clearProfile = document.querySelector('#clear-profile');
+const expandAll = document.querySelector('#expand-all');
+const jumpToCommand = document.querySelector('#jump-to-command');
+const copyLabel = copy.querySelector('span');
+let copyTimer;
 const profileStorageKey = 'steam-launch-options-generator:system-profile';
 const { performance, gamemode, fsr, mlfg, indicator, manual, manualAfter, placement,
   distro, vendor, generation, proton, rememberProfile, search, override, sdlVideo, dotaPulse,
@@ -42,7 +46,7 @@ const groups = [...document.querySelectorAll('[data-group]')].map(group => ({
 let openBeforeSearch = null;
 
 function setGenerations() {
-  const choices = [['', vendor.value ? 'Select GPU generation' : 'Select GPU vendor first']];
+  const choices = [['', vendor.value ? 'Select generation' : 'Select vendor first']];
   if (vendor.value) choices.push(...generations[vendor.value], ['other', 'Other / unsure']);
   generation.replaceChildren(...choices.map(([value, label]) => new Option(label, value)));
   generation.disabled = !vendor.value;
@@ -92,6 +96,28 @@ function saveSystemProfile() {
   }
 }
 
+function syncExpandButton() {
+  const visible = groups.filter(({ group }) => !group.hidden);
+  expandAll.hidden = !visible.length;
+  expandAll.textContent = visible.every(({ group }) => group.open) ? 'Collapse all' : 'Expand all';
+}
+
+for (const { group } of groups) group.addEventListener('toggle', syncExpandButton);
+expandAll.addEventListener('click', () => {
+  const expand = groups.some(({ group }) => !group.hidden && !group.open);
+  for (const { group } of groups) {
+    if (!group.hidden) group.open = expand;
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+  if (form.closest('[hidden]') || document.querySelector(':popover-open')) return;
+  if (event.target.matches('textarea, select, input:not([type="checkbox"]), [contenteditable]')) return;
+  event.preventDefault();
+  search.focus();
+});
+
 function filterOptions() {
   const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const symptoms = symptomTerms(search.value);
@@ -113,7 +139,15 @@ function filterOptions() {
   }
 
   if (!searching) openBeforeSearch = null;
+  syncExpandButton();
   document.querySelector('#search-result').hidden = groups.some(({ group }) => !group.hidden);
+}
+
+function clearCopyFeedback() {
+  clearTimeout(copyTimer);
+  copy.classList.remove('copied');
+  copyLabel.textContent = 'Copy launch string';
+  status.textContent = '';
 }
 
 function render() {
@@ -219,7 +253,9 @@ function render() {
   warning.textContent = [result.error, commandWarning, ...warnings].filter(Boolean).join(' ');
   warning.hidden = !warning.textContent;
   copy.disabled = Boolean(result.error);
-  status.textContent = '';
+  jumpToCommand.hidden = result.command === '%command%' && warning.hidden;
+  jumpToCommand.textContent = warning.hidden ? 'View launch string ↓' : 'Review warning ↓';
+  clearCopyFeedback();
   document.querySelector('#manual-after-settings').hidden = placement.value !== 'both';
   manualAfter.disabled = placement.value !== 'both';
   manual.labels[0].textContent = placement.value === 'both' ? 'Flags before the launcher' : 'Flags';
@@ -300,11 +336,21 @@ window.addEventListener('storage', event => {
   }
 });
 
+jumpToCommand.addEventListener('click', () => {
+  preview.focus();
+  preview.scrollIntoView({ block: 'center' });
+});
+
 copy.addEventListener('click', async () => {
   const command = preview.value;
+  clearCopyFeedback();
   try {
     await navigator.clipboard.writeText(command);
-    if (preview.value === command) status.textContent = 'Copied to clipboard.';
+    if (preview.value !== command) return;
+    copy.classList.add('copied');
+    copyLabel.textContent = 'Copied!';
+    status.textContent = 'Copied to clipboard.';
+    copyTimer = setTimeout(clearCopyFeedback, 2200);
   } catch {
     if (preview.value !== command) return;
     preview.focus();

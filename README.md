@@ -13,7 +13,7 @@ Use the generator to build a launch string for a Linux game, or paste one into t
 ## Generator
 
 1. **Choose your system profile.** Select your hardware and Proton build to see which Proton, HDR, and FSR options fall outside documented support. Enable **Remember my profile on this device** to save those selections in this browser. Uncheck it to remove the saved copy, or use **Clear profile** to also clear the form’s profile fields. Check the documentation for your installed build before opting into unverified options.
-2. **Find and select options.** Search by name, flag, or symptom, such as “audio crackles” or “uneven frame pacing.” Your current selections stay in place. FSR options are opt-in and depend on your Proton build, driver, and game.
+2. **Find and select options.** Press `/` to focus search, or choose **Expand all** to browse the catalog. Search by name, flag, or symptom, such as “audio crackles” or “uneven frame pacing.” Your current selections stay in place. FSR options are opt-in and depend on your Proton build, driver, and game.
 3. **Copy the launch string.** Paste it into **Steam → Library → game Properties → General → Launch Options**.
 
 The preview starts with `%command%`, which Steam replaces with the game’s launch command. Put manual environment variables before the launcher and game arguments after `%command%`. The generator preserves your quoting.
