@@ -22,8 +22,7 @@ function launchConflictWarnings(settings, duplicates, rendererFlags, gamescopeCa
     .map(([, prefix, rate]) => [prefix, rate]));
   const dxvkPrefix = dxvkRates.has('dxvk') ? 'dxvk' : 'dxgi';
   const dxvkLimiter = positiveInteger.test(dxvkRates.get(dxvkPrefix))
-    ? `DXVK_CONFIG (${dxvkPrefix}.maxFrameRate)`
-    : positiveInteger.test(settings.get('DXVK_FRAME_RATE')) && 'DXVK_FRAME_RATE';
+    && `DXVK_CONFIG (${dxvkPrefix}.maxFrameRate)`;
   const mangoConfig = settings.get('MANGOHUD_CONFIG') ?? '';
   const limiters = [
     dxvkLimiter,
@@ -36,6 +35,8 @@ function launchConflictWarnings(settings, duplicates, rendererFlags, gamescopeCa
 
   if (limiters.length > 1) {
     warnings.push(`Multiple FPS limiters are active: ${limiters.join(', ')}. Keep the limiter you want to use.`);
+  } else if (limiters.length === 1 && !dxvkLimiter && positiveInteger.test(settings.get('DXVK_FRAME_RATE'))) {
+    warnings.push(`DXVK_FRAME_RATE may overlap with ${limiters[0]} on older builds. DXVK 3.0 and vkd3d-proton 3.0 removed this variable. Which cap applies depends on the renderer and version the game loads.`);
   }
   return warnings;
 }

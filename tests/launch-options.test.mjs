@@ -188,6 +188,25 @@ test('conflict warnings identify competing active FPS limiters', () => {
   assert.equal(decodeLaunchString('VKD3D_FRAME_RATE=60 DXVK_CONFIG="dxgi.maxSharedMemory=1024" %command% +fps_max 0').warning, '');
 });
 
+test('legacy DXVK frame caps produce only version-dependent overlap warnings', () => {
+  const legacy = 'DXVK_FRAME_RATE=60';
+  const vkd3d = 'VKD3D_FRAME_RATE=72';
+  const mango = 'MANGOHUD_CONFIG=fps_limit=48 mangohud';
+  const warning = flags => decodeLaunchString(`${flags} %command%`).warning;
+  for (const other of [vkd3d, mango]) {
+    assert.match(warning(`${legacy} ${other}`), /DXVK_FRAME_RATE may overlap.*older builds.*renderer and version/);
+    assert.doesNotMatch(warning(`${legacy} ${other}`), /limiters are active/);
+  }
+  for (const flags of [legacy, `DXVK_FRAME_RATE=0 ${vkd3d}`, `${legacy} MANGOHUD_CONFIG=fps_limit=48`, `${legacy} DXVK_CONFIG=dxgi.maxFrameRate=48`]) {
+    assert.equal(warning(flags), '');
+  }
+  assert.equal(warning(`${legacy} ${vkd3d} ${mango}`), warning(`${vkd3d} ${mango}`));
+  assert.match(warning(`${vkd3d} ${mango}`), /Multiple FPS limiters are active/);
+  const imported = previewLaunchImport(`${legacy} ${vkd3d} %command%`);
+  assert.equal(imported.before, legacy);
+  assert.equal(imported.command, `${vkd3d} ${legacy} %command%`);
+});
+
 test('conflict warnings distinguish quoted text, command boundaries, and flag positions', () => {
   const command = 'TAG=first sh -c "TAG=second -dx11 -vulkan" && TAG=second gamescope -r 60 -- %command% -dx12 +exec "-vulkan.cfg"';
   assert.equal(decodeLaunchString(command).warning, '');
