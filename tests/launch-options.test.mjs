@@ -249,3 +249,21 @@ test('an import requires one placeholder and refuses unsupported shell layouts',
     assert.ok(previewLaunchImport(command).error);
   }
 });
+
+test('MangoHud conflict warnings use the first cap in a switchable list', () => {
+  for (const [value, activation, warns] of [
+    ['60+30+0', 'mangohud', true],
+    ['60+0', 'MANGOHUD=1', true],
+    ['0+60+30', 'mangohud', false],
+    ['0', 'mangohud', false],
+    ['60+30+0', '', false],
+    ['60++30', 'mangohud', false],
+    ['60+30x', 'mangohud', false],
+    ['60+', 'mangohud', false],
+  ]) {
+    const command = `MANGOHUD_CONFIG=fps_limit=${value} VKD3D_FRAME_RATE=72 ${activation} %command%`;
+    const { warning } = decodeLaunchString(command);
+    if (warns) assert.match(warning, /Multiple FPS limiters.*VKD3D_FRAME_RATE.*MANGOHUD_CONFIG/, command);
+    else assert.equal(warning, '', command);
+  }
+});

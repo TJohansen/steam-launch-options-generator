@@ -28,7 +28,7 @@ function launchConflictWarnings(settings, duplicates, rendererFlags, gamescopeCa
     dxvkLimiter,
     positiveInteger.test(settings.get('VKD3D_FRAME_RATE')) && 'VKD3D_FRAME_RATE',
     (usesMangoHud || settings.get('MANGOHUD') === '1')
-      && /(?:^|,)\s*fps_limit\s*=\s*0*[1-9]\d*\s*(?=,|$)/.test(mangoConfig) && 'MANGOHUD_CONFIG (fps_limit)',
+      && /(?:^|,)\s*fps_limit\s*=\s*0*[1-9]\d*(?:\+\d+)*\s*(?=,|$)/.test(mangoConfig) && 'MANGOHUD_CONFIG (fps_limit)',
     gamescopeCap && 'Gamescope --framerate-limit',
     gameCap && '+fps_max',
   ].filter(Boolean);
